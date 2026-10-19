@@ -69,6 +69,8 @@ jobs:
 
   deploy-production:
     name: Deploy production
+    # Off until the repository variable DEPLOY_PRODUCTION is set to "true" (Settings -> Variables).
+    if: ${{ vars.DEPLOY_PRODUCTION == 'true' }}
     needs: deploy-staging
     uses: ./.github/workflows/deploy-env.yml
     with:

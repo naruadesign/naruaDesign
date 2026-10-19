@@ -1,0 +1,13 @@
+# Keep the default secret rules; ignore only known fake values (no real secrets live in these).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and documented placeholders"
+paths = [
+  '''apps/api/src/.*\.test\.ts$''',
+  '''deploy/local\.env\.example$''',
+]
+regexes = [
+  '''narua:YOURPASSWORD''',
+]
