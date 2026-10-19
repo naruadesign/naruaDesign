@@ -1,0 +1,91 @@
+# Production-shaped stack: Caddy (web) -> API -> Postgres. Used as-is for staging, production,
+# and locally (npm run prod:local). Run from the repo root:
+#   docker compose --env-file deploy/prod.env -f deploy/docker-compose.prod.yml up -d --build
+# Only Caddy is published to the network; Postgres and the API are internal.
+name: narua
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: narua
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: narua
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U narua -d narua']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Free antivirus (ClamAV) for uploaded files. Internal only. Needs about 1.5-2 GB of RAM; its virus
+  # database updates itself. Until it is ready (a few minutes after first start) uploads of
+  # non-image files are refused with "temporarily unavailable" rather than stored unscanned.
+  clamav:
+    image: clamav/clamav-debian:stable
+    restart: unless-stopped
+    environment:
+      CLAMD_CONF_AlertEncrypted: 'yes'
+    volumes:
+      - clamdb:/var/lib/clamav
+
+  # One-off: applies pending migrations, then exits. The API waits for it.
+  migrate:
+    build: &api-build
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    image: &api-image ${API_IMAGE:-narua-api}
+    env_file: &app-env ${ENV_FILE:-prod.env}
+    environment: &db-env
+      DATABASE_URL: postgres://narua:${POSTGRES_PASSWORD}@postgres:5432/narua
+      CLAMAV_HOST: clamav
+    command: ['node', 'dist/scripts/migrate.js']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build: *api-build
+    image: *api-image
+    restart: unless-stopped
+    env_file: *app-env
+    environment: *db-env
+    volumes:
+      - uploads:/data/uploads
+      - logs:/data/logs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:?set VITE_TURNSTILE_SITE_KEY}
+    image: ${WEB_IMAGE:-narua-web}
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS}
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+      - '${HTTPS_PORT:-443}:443/udp'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  clamdb:
+  uploads:
+  logs:
+  caddy_data:
+  caddy_config:

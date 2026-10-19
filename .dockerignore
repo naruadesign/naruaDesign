@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+node_modules
+**/node_modules
+**/dist
+**/build
+**/.react-router
+**/data
+test-results
+playwright-report
+.env
+.env.*
+!.env.example
+deploy/*.env
+docs
+e2e

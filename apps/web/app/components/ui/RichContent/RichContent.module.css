@@ -1,0 +1,100 @@
+/* Typography for rich text (shared look for the editor and the read-only view). */
+.content {
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.content :global(h2) {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.content :global(h3) {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.content :global(h4) {
+  margin: var(--space-4) 0 var(--space-2);
+  font-weight: 600;
+}
+
+.content > :global(*:first-child) {
+  margin-top: 0;
+}
+
+.content :global(p),
+.content :global(ul),
+.content :global(ol),
+.content :global(blockquote),
+.content :global(pre),
+.content :global(table) {
+  margin-bottom: var(--space-4);
+}
+
+.content :global(ul),
+.content :global(ol) {
+  padding-left: var(--space-6);
+}
+
+.content :global(a) {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.content :global(blockquote) {
+  padding-left: var(--space-4);
+  border-left: 3px solid #8c6c66;
+  color: var(--color-text-muted);
+}
+
+.content :global(code) {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--color-hover);
+  font-size: 0.9em;
+}
+
+.content :global(pre) {
+  padding: var(--space-4);
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  background: var(--gray-900);
+  color: var(--gray-100);
+}
+
+.content :global(pre code) {
+  padding: 0;
+  background: none;
+}
+
+.content :global(hr) {
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.content :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.content :global(th),
+.content :global(td) {
+  min-width: 6rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.content :global(th) {
+  background: var(--color-hover);
+  font-weight: 600;
+}

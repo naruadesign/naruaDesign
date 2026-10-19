@@ -1,0 +1,77 @@
+/* Long-form text styling (replaces the old Tailwind "prose" plugin). */
+.prose {
+  font-size: var(--text-lg);
+  line-height: 1.75;
+  color: var(--gray-700);
+}
+
+:global(.dark) .prose {
+  color: var(--gray-300);
+}
+
+.prose h1 {
+  font-size: var(--text-4xl);
+  font-weight: 800;
+  color: var(--color-text);
+  margin-bottom: var(--space-4);
+}
+
+.prose h2 {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: var(--space-12) 0 var(--space-4);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose table {
+  margin-bottom: var(--space-5);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-6);
+}
+
+.prose li {
+  margin-bottom: var(--space-2);
+}
+
+.prose strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+  margin: var(--space-10) 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-strong);
+  vertical-align: top;
+}
+
+.prose th {
+  color: var(--color-text);
+  font-weight: 600;
+}

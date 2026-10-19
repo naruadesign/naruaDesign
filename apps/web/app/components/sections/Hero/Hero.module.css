@@ -1,0 +1,197 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-6);
+}
+
+/* A single smooth gradient: the bottom colors across the width, with the top colors fading in
+   over them from the top edge. The colors come from styles/palette.ts (set in Hero.tsx). */
+.gradient {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--hero-bottom);
+}
+
+.gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hero-top);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, transparent 40%, rgb(30 20 18 / 0.22) 100%);
+}
+
+.content {
+  text-align: center;
+}
+
+.badges {
+  display: none;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-md);
+  line-height: 1.5rem;
+  color: var(--white);
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.pill:hover {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+
+.pillLink {
+  font-weight: 600;
+  color: var(--brand-400);
+}
+
+/* Makes the whole pill clickable. */
+.pillLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.callCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 1px solid rgb(28 25 23 / 0.1);
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(4px);
+}
+
+.callIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--brand-500);
+  color: var(--white);
+}
+
+.callText {
+  padding-left: var(--space-1);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--stone-900);
+}
+
+.callButton {
+  flex-shrink: 0;
+  padding: 0.625rem var(--space-5);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--white);
+  background: var(--stone-900);
+  transition: background-color var(--transition);
+}
+
+.callButton:hover {
+  background: var(--stone-800);
+}
+
+.headlineRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.headline {
+  font-size: var(--text-3xl);
+  line-height: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--white);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.05);
+}
+
+.headlineLogo {
+  height: 2rem;
+  width: auto;
+}
+
+.subheadline {
+  max-width: 56rem;
+  margin: var(--space-6) auto 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--white);
+}
+
+.ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.cta {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .hero {
+    padding-block: var(--space-10);
+  }
+  .badges {
+    display: flex;
+    margin-bottom: var(--space-8);
+  }
+  .headlineLogo {
+    height: 2.5rem;
+  }
+  .subheadline {
+    font-size: var(--text-3xl);
+    line-height: 2.25rem;
+  }
+  .ctas {
+    flex-direction: row;
+  }
+  .cta {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .headline {
+    font-size: var(--text-5xl);
+    line-height: 1;
+  }
+  .headlineLogo {
+    height: 3rem;
+  }
+}

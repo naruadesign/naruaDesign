@@ -1,0 +1,61 @@
+.page {
+  max-width: 28rem;
+  padding-block: var(--space-16);
+}
+
+.card {
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.body form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.footer a.Button-module__button,
+.body a.Button-module__button {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.footer a:hover,
+.body a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: var(--space-10) var(--space-8);
+  }
+}

@@ -1,0 +1,23 @@
+---
+name: client-workspace-and-chat
+description: Change the client dashboard workspace (two columns, search/sort, the Details / Narua Response / Chat tabs), the one-open-task rule, or the task chat and its emails. Use for any requirement about the client's task list, tabs, Add Task availability, or messages between the client and the team.
+---
+
+# Client workspace and task chat
+
+Owner decisions (2026-10-16; do not re-ask): two columns (list with search + sort on the left, selected task on the right); tabs Details (read-only requirement), Narua Response (read-only), Chat; **one task at a time** (any not-Done task blocks Add Task, shown disabled + enforced by the API); chat by polling + email (max one email per side per task per 15 min); chat read-only once Done.
+
+Where things live:
+
+- **Web:** `components/projects/TaskWorkspace.tsx` (layout, search, sort, Add Task), `TaskPanel.tsx` (default tab = Narua Response; the three tabs), `TaskChat.tsx` (polling every 5 s with `?after=`, Enter sends), `components/ui/Tabs`, `lib/taskList.ts` (`filterAndSortTasks`, `hasOpenTask`, `TASK_SORTS`; unit-tested), `routes/dashboard.tsx`, `routes/project.tsx` (redirect), admin chat card in `routes/admin/task.tsx`.
+- **API:** `modules/tasks/tasks.service.ts` (`createForClient` rule via `repository.countOpenForUser`; `postMessage`, `listMessagesFor*`), `tasks.repository.ts` (`addMessage`, `listMessages`, `markChatNotified`), `tasks.emails.ts` (`chatFromClient`, `chatFromTeam`), `projects.routes.ts` and `admin.routes.ts` (`/messages`).
+- **DB:** `task_messages`, `tasks.chat_notified_client_at/team_at` (use the `db-change` skill for changes).
+- **Shared:** `TaskMessage`, `taskMessageSchema` (≤ 2000 chars), `TaskSummary.description/createdAt`.
+
+Close task: `TaskPanel` header button → inline confirmation → `POST /api/projects/:id/close` → `tasks.closeForClient` (Done, 100%, audit, email to owner + admins). The sort control is an icon (`.sort` in `TaskWorkspace`) wrapping an invisible native `<select aria-label="Sort tasks">`; keep it a real select for accessibility.
+
+The admin's side of the chat and the unread badge are in the `admin-task-workspace` skill.
+
+Rules to keep: the API is the authority for the one-task rule and the Done lock (UI only mirrors them); clients only reach their own task's messages (404 otherwise); messages are plain text (never render as HTML); email throttling lives in `postMessage`.
+
+Tests: database tests "allows only one open task at a time" and the "task chat" block in `admin.db.test.ts`; `lib/taskList.test.ts`; browser tests `e2e/client-task.spec.ts` and `e2e/admin.spec.ts`. Then run `document-feature` and `verify-all`. Real-time (WebSockets) would need Caddy/proxy and server changes: ask the owner first.

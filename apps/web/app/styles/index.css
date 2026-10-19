@@ -1,0 +1,4 @@
+/* Global stylesheet entry, imported once in app/root.tsx. Order matters. */
+@import './tokens.css';
+@import './base.css';
+@import './utilities.css';

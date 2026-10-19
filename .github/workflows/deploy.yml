@@ -1,0 +1,78 @@
+# Builds the API + web images for ARM and Intel/AMD, pushes them to GitHub Container Registry,
+# then deploys: staging automatically on every push to main, production after approval.
+# Set up once on GitHub: Settings -> Environments -> "staging" and "production" (add required
+# reviewers to "production"), each with secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY,
+# DEPLOY_KNOWN_HOSTS and variables DEPLOY_DIR, VITE_TURNSTILE_SITE_KEY.
+# The app's own secrets live only in <DEPLOY_DIR>/prod.env on the server, never on GitHub.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    name: Build images
+    needs: check
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      repo: ${{ steps.meta.outputs.repo }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: api
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.repo }}-api:${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      # The Turnstile site key is public and baked into the web build, so it differs per
+      # environment: the web image is built inside each deploy job instead.
+
+  deploy-staging:
+    name: Deploy staging
+    needs: images
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: staging
+      tag: ${{ needs.images.outputs.tag }}
+      repo: ${{ needs.images.outputs.repo }}
+    secrets: inherit
+
+  deploy-production:
+    name: Deploy production
+    needs: deploy-staging
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: production
+      tag: ${{ needs.images.outputs.tag }}
+      repo: ${{ needs.images.outputs.repo }}
+    secrets: inherit

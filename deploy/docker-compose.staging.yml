@@ -1,0 +1,10 @@
+# Staging add-on, used together with docker-compose.prod.yml:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml ...
+# Puts a password (basic auth) in front of the site; /api/billing/webhook stays open for Stripe.
+services:
+  web:
+    environment:
+      STAGING_USER: ${STAGING_USER:?set STAGING_USER}
+      STAGING_PASSWORD_HASH: ${STAGING_PASSWORD_HASH:?set STAGING_PASSWORD_HASH}
+    volumes:
+      - ./staging-gate.caddy:/etc/caddy/gate/staging.caddy:ro

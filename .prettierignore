@@ -1,0 +1,6 @@
+build
+dist
+.react-router
+package-lock.json
+docs/legal
+apps/web/app/content/legal

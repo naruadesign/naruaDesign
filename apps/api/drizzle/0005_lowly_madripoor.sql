@@ -1,0 +1,2 @@
+ALTER TABLE "contact_messages" ADD COLUMN "phone_country" varchar(2) DEFAULT '' NOT NULL;--> statement-breakpoint
+ALTER TABLE "contact_messages" ADD COLUMN "phone_e164" varchar(20) DEFAULT '' NOT NULL;

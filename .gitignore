@@ -147,3 +147,21 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# --- Narua project ---
+.env
+.env.*
+!.env.example
+build/
+dist/
+.react-router/
+.DS_Store
+test-results/
+playwright-report/
+
+# Uploaded files (task images)
+data/
+apps/api/data/
+
+# Real deploy settings (copies of deploy/*.env.example)
+deploy/*.env

@@ -1,0 +1,38 @@
+# Local development services only. Production compose lives in deploy/ (added in the launch phase).
+# Ports are bound to 127.0.0.1 so nothing is reachable from your network.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: narua
+      POSTGRES_PASSWORD: narua_dev_password
+      POSTGRES_DB: narua
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Catches every email the app sends locally. Inbox UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+  # Free antivirus (ClamAV) for uploaded files. Optional locally: it needs about 1.5 GB of RAM and
+  # downloads its virus database on first start (a few minutes). Start it with `npm run services:scan`,
+  # then set CLAMAV_HOST=127.0.0.1 in .env and restart `npm run dev`.
+  clamav:
+    image: clamav/clamav-debian:stable
+    profiles: ['scan']
+    environment:
+      # Password-protected archives cannot be scanned, so they are treated as a threat.
+      CLAMD_CONF_AlertEncrypted: 'yes'
+    ports:
+      - '127.0.0.1:3310:3310'
+    volumes:
+      - clamdb:/var/lib/clamav
+
+volumes:
+  pgdata:
+  clamdb:

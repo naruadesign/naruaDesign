@@ -1,0 +1,41 @@
+{
+  "name": "narua-design",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "trap 'kill 0' EXIT; npm run dev:api & npm run dev:web & wait",
+    "logs": "tail -n 100 -f logs/narua-$(date -u +%Y-%m-%d).log",
+    "services:scan": "docker compose -f docker-compose.dev.yml --profile scan up -d clamav",
+    "dev:web": "npm run dev -w @narua/web",
+    "dev:api": "npm run dev -w @narua/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "services:up": "docker compose -f docker-compose.dev.yml up -d",
+    "services:down": "docker compose -f docker-compose.dev.yml down",
+    "test:e2e": "playwright test",
+    "prod:local": "ENV_FILE=local.env docker compose --env-file deploy/local.env -f deploy/docker-compose.prod.yml up -d --build",
+    "prod:local:down": "ENV_FILE=local.env docker compose --env-file deploy/local.env -f deploy/docker-compose.prod.yml down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.0"
+  }
+}

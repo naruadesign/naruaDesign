@@ -1,0 +1,7 @@
+# Staging only: password for the whole site except the Stripe webhook (Stripe cannot type a password),
+# and a header that keeps search engines out. The credentials come from prod.env (see docs/STAGING.md).
+@gated not path /api/billing/webhook
+basic_auth @gated {
+	{$STAGING_USER} {$STAGING_PASSWORD_HASH}
+}
+header X-Robots-Tag "noindex, nofollow"
