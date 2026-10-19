@@ -158,7 +158,10 @@ describe('daily files', () => {
   })
 
   it('never throws when the folder cannot be used', () => {
-    const sink = createFileSink({ dir: '/proc/definitely/not/writable' })
+    // A folder "inside" a regular file can never be created, on any operating system.
+    const file = path.join(dir(), 'a-file')
+    writeFileSync(file, 'x')
+    const sink = createFileSink({ dir: path.join(file, 'logs') })
     expect(() => sink.write('hello', at('2026-10-16T08:00:00Z'))).not.toThrow()
   })
 })
