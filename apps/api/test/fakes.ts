@@ -19,6 +19,13 @@ import { noopActionLog, type ActionLog } from '../src/lib/actionLog'
 import { createImageStore } from '../src/lib/imageStore'
 import { ScannerUnavailableError, type VirusScanner } from '../src/lib/virusScan'
 import type { User } from '../src/modules/users/users.repository'
+import type {
+  AnalyticsRepository,
+  Attribution,
+  NewAnalyticsEvent,
+  NewPageView,
+} from '../src/modules/analytics/analytics.repository'
+import { noGeoLocator, type GeoLocator } from '../src/modules/analytics/geoip'
 
 interface FakeOptions {
   captchaPasses?: boolean
@@ -34,6 +41,8 @@ interface FakeOptions {
   env?: Record<string, string>
   /** Replace the default fake virus scanner (null = scanning not configured). */
   virusScanner?: VirusScanner | null
+  /** Visitor locations (default: nobody can be located). */
+  geo?: GeoLocator
 }
 
 export const WEBHOOK_SECRET = 'whsec_test_secret'
@@ -73,6 +82,8 @@ export function createTestDeps(options: FakeOptions = {}) {
   const subscriptions: Subscription[] = []
   const processedEvents = new Set<string>()
   const freeTrials: FreeTrial[] = []
+  const pageViewRows: (NewPageView & { durationSeconds: number | null })[] = []
+  const analyticsEventRows: NewAnalyticsEvent[] = []
   /** Tests set `down = true` to simulate ClamAV being unreachable. */
   const scannerState = { down: false }
   const isActiveNeverSubscribed = (userId: string) =>
@@ -153,6 +164,7 @@ export function createTestDeps(options: FakeOptions = {}) {
         }
       : null,
     imageStore: createImageStore(mkdtempSync(path.join(tmpdir(), 'narua-test-uploads-'))),
+    geo: options.geo ?? noGeoLocator,
     // Stand-in for ClamAV: flags the harmless EICAR test string, like the real thing does.
     virusScanner:
       options.virusScanner === undefined
@@ -428,6 +440,96 @@ export function createTestDeps(options: FakeOptions = {}) {
       },
       admin: dbOnly,
       tasks: dbOnly,
+      analytics: {
+        async insertView(view) {
+          if (pageViewRows.some((v) => v.id === view.id)) return false
+          pageViewRows.push({ ...view, durationSeconds: null })
+          return true
+        },
+        async findOpenSession(visitorHash, since) {
+          const latest = pageViewRows
+            .filter((v) => v.visitorHash === visitorHash && v.createdAt >= since)
+            .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
+          return latest?.sessionId ?? null
+        },
+        async setDuration(viewId, seconds, notBefore) {
+          const row = pageViewRows.find((v) => v.id === viewId)
+          if (row && row.durationSeconds === null && row.createdAt >= notBefore)
+            row.durationSeconds = seconds
+        },
+        async insertEvent(event) {
+          analyticsEventRows.push(event)
+        },
+        async attributionFor(visitorHash): Promise<Attribution | null> {
+          const mine = pageViewRows
+            .filter((v) => v.visitorHash === visitorHash && !v.isBot)
+            .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+          const latest = mine.at(-1)
+          if (!latest) return null
+          const first = mine.find((v) => v.isEntry)
+          return {
+            sessionId: latest.sessionId,
+            source: first?.source ?? 'Direct',
+            medium: first?.medium ?? 'direct',
+            campaign: first?.campaign ?? null,
+            country: first?.country ?? null,
+            region: first?.region ?? null,
+          }
+        },
+        /** The real aggregates are tested against Postgres (analytics.db.test.ts); this is a stub. */
+        async report(w) {
+          const human = pageViewRows.filter(
+            (v) => !v.isBot && v.createdAt >= w.from && v.createdAt < w.to,
+          )
+          const visitors = new Set(human.map((v) => v.visitorHash)).size
+          const sessions = new Set(human.map((v) => v.sessionId)).size
+          const empty = {
+            views: 0,
+            visitors: 0,
+            sessions: 0,
+            bounceRate: 0,
+            avgVisitSeconds: 0,
+            viewsPerVisit: 0,
+          }
+          return {
+            totals: {
+              ...empty,
+              views: human.length,
+              visitors,
+              sessions,
+              viewsPerVisit: sessions ? human.length / sessions : 0,
+            },
+            previous: empty,
+            botViews: pageViewRows.filter((v) => v.isBot).length,
+            liveVisitors: visitors,
+            series: [],
+            pages: [],
+            countries: [],
+            regions: [],
+            cities: [],
+            sources: [],
+            campaigns: [],
+            devices: [],
+            browsers: [],
+            systems: [],
+            languages: [],
+            weekdays: [0, 0, 0, 0, 0, 0, 0],
+            hours: Array.from({ length: 24 }, () => 0),
+            events: [],
+          }
+        },
+        async rollupAndPurge(before) {
+          const keepViews = pageViewRows.filter((v) => v.createdAt >= before)
+          const keepEvents = analyticsEventRows.filter((e) => e.createdAt >= before)
+          const removed = {
+            views: pageViewRows.length - keepViews.length,
+            events: analyticsEventRows.length - keepEvents.length,
+          }
+          pageViewRows.splice(0, pageViewRows.length, ...keepViews)
+          analyticsEventRows.splice(0, analyticsEventRows.length, ...keepEvents)
+          return removed
+        },
+      } satisfies AnalyticsRepository,
       trials: {
         find: async (userId) => {
           const row = freeTrials.find((t) => t.userId === userId)
@@ -494,6 +596,8 @@ export function createTestDeps(options: FakeOptions = {}) {
     smsLog,
     sentTexts,
     recovery,
+    pageViewRows,
+    analyticsEventRows,
   }
 }
 

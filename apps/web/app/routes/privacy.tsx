@@ -1,3 +1,4 @@
+import { AnalyticsOptOut } from '~/components/ui/AnalyticsOptOut/AnalyticsOptOut'
 import { Markdown } from '~/components/ui/Markdown/Markdown'
 import { PageShell } from '~/components/ui/PageShell/PageShell'
 import privacy from '~/content/legal/privacy.md?raw'
@@ -10,6 +11,7 @@ export default function Privacy() {
   return (
     <PageShell>
       <Markdown>{privacy}</Markdown>
+      <AnalyticsOptOut />
     </PageShell>
   )
 }

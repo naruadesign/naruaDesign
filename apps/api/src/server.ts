@@ -1,5 +1,5 @@
 import { createApp } from './app'
-import { billingEnabled, clientLogEnabled, loadEnv } from './config/env'
+import { billingEnabled, clientLogEnabled, geoAutoUpdate, loadEnv } from './config/env'
 import { createDb } from './db/client'
 import { createImageStore } from './lib/imageStore'
 import { createClamdScanner } from './lib/virusScan'
@@ -11,6 +11,8 @@ import { createLogger } from './logger'
 import { createEmailTokensRepository } from './modules/auth/emailTokens.repository'
 import { createSessionsRepository } from './modules/auth/sessions.repository'
 import { createAdminRepository } from './modules/admin/admin.repository'
+import { createAnalyticsRepository } from './modules/analytics/analytics.repository'
+import { createGeoLocator, refreshGeoDatabase } from './modules/analytics/geoip'
 import { createRecoveryCodesRepository } from './modules/auth/recoveryCodes.repository'
 import { createBillingRepository } from './modules/billing/billing.repository'
 import { createStripeGateway } from './modules/billing/stripe.gateway'
@@ -54,7 +56,11 @@ const repositories = {
   admin: createAdminRepository(db),
   tasks: createTasksRepository(db),
   trials: createTrialsRepository(db),
+  analytics: createAnalyticsRepository(db),
 }
+
+// Visitor locations come from an offline database on this server (no IP leaves it).
+const geo = createGeoLocator(env.GEOIP_DB_PATH, logger)
 
 const app = createApp({
   actionLog,
@@ -72,10 +78,38 @@ const app = createApp({
   virusScanner: env.CLAMAV_HOST
     ? createClamdScanner({ host: env.CLAMAV_HOST, port: env.CLAMAV_PORT })
     : null,
+  geo,
   repositories,
 })
 
-const stopCleanup = scheduleCleanup({ logger, actionLog, ...repositories })
+const purgeOldAnalytics = app.locals.purgeOldAnalytics as (
+  months: number,
+) => Promise<{ views: number; events: number }>
+const stopCleanup = scheduleCleanup({
+  logger,
+  actionLog,
+  ...repositories,
+  purgeAnalytics: () => purgeOldAnalytics(env.ANALYTICS_RETENTION_MONTHS),
+})
+
+// Load the location database, and (where enabled) download it first and refresh it monthly.
+const updateGeo = async () => {
+  if (geoAutoUpdate(env)) {
+    const updated = await refreshGeoDatabase({ file: env.GEOIP_DB_PATH, logger })
+    if (updated || !geo.available) await geo.load()
+  } else if (!geo.available) {
+    await geo.load()
+  }
+}
+void geo
+  .load()
+  .then(() => updateGeo())
+  .catch((err) => logger.error({ err }, 'Geo update failed'))
+const geoTimer = setInterval(
+  () => void updateGeo().catch((err) => logger.error({ err }, 'Geo update failed')),
+  24 * 60 * 60 * 1000,
+)
+geoTimer.unref()
 
 // Free-trial emails and deactivation of accounts that used the trial but never subscribed.
 const runTrialMaintenance = app.locals.runTrialMaintenance as () => Promise<void>

@@ -36,6 +36,14 @@ import {
 import { createBillingService } from './modules/billing/billing.service'
 import type { BillingGateway } from './modules/billing/stripe.gateway'
 import { createAuthService } from './modules/auth/auth.service'
+import type { AnalyticsRepository } from './modules/analytics/analytics.repository'
+import {
+  conversionTracker,
+  createAdminAnalyticsRouter,
+  createAnalyticsRouter,
+} from './modules/analytics/analytics.routes'
+import { createAnalyticsService } from './modules/analytics/analytics.service'
+import type { GeoLocator } from './modules/analytics/geoip'
 import type { EmailTokensRepository } from './modules/auth/emailTokens.repository'
 import type { RecoveryCodesRepository } from './modules/auth/recoveryCodes.repository'
 import { createTwoFactorService } from './modules/auth/twoFactor.service'
@@ -74,6 +82,8 @@ export interface AppDeps {
   imageStore: ImageStore
   /** ClamAV, or null when scanning is not configured (local development only). */
   virusScanner: VirusScanner | null
+  /** Looks up a visitor's country, state and city from their IP (offline database). */
+  geo: GeoLocator
   repositories: {
     contact: ContactRepository
     users: UsersRepository
@@ -85,6 +95,7 @@ export interface AppDeps {
     admin: AdminRepository
     tasks: TasksRepository
     trials: TrialsRepository
+    analytics: AnalyticsRepository
   }
 }
 
@@ -160,6 +171,18 @@ export function createApp(rawDeps: AppDeps) {
   const session = createSessionManager({ env, sessions: repos.sessions, users: repos.users })
   app.use(session.load)
 
+  const analytics = createAnalyticsService({
+    env,
+    logger,
+    repository: repos.analytics,
+    geo: deps.geo,
+    log: actionLog,
+  })
+  // Sign-ups, contact requests and trials are counted as marketing conversions when they succeed.
+  app.use(conversionTracker(analytics, logger))
+  // server.ts calls this from the hourly clean-up; tests call it directly.
+  app.locals.purgeOldAnalytics = analytics.purgeOld
+
   const auth = createAuthService({
     ...deps,
     users: repos.users,
@@ -208,6 +231,8 @@ export function createApp(rawDeps: AppDeps) {
 
   app.use('/api/health', healthRouter)
   app.use('/api/log', createClientLogRouter({ env, log: actionLog }))
+  app.use('/api/analytics', createAnalyticsRouter(t('analytics.service.ts', analytics)))
+  app.use('/api/admin/analytics', createAdminAnalyticsRouter(t('analytics.service.ts', analytics)))
   app.use(
     '/api/contact',
     createContactRouter(

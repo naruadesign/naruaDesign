@@ -6,6 +6,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -385,6 +386,93 @@ export const auditLog = pgTable(
   (table) => [index('audit_log_created_at_idx').on(table.createdAt)],
 )
 
+/**
+ * Site analytics: one row per view of a public page. No cookie and no IP address are stored. The
+ * visitor is a daily-rotating HMAC of IP + browser, so the same person cannot be followed across
+ * days. Rows older than the retention period are rolled up into `analytics_daily` and deleted.
+ */
+export const pageViews = pgTable(
+  'page_views',
+  {
+    /** Made by the browser, so the "leave" message can update the same row. */
+    id: uuid('id').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** One of the public pages, e.g. "/pricing". */
+    path: varchar('path', { length: 100 }).notNull(),
+    /** Where they came from. Host only, never the full URL. Null = direct or our own site. */
+    referrerHost: varchar('referrer_host', { length: 120 }),
+    /** Channel name, e.g. "Google", "LinkedIn", the utm_source, or "Direct". */
+    source: varchar('source', { length: 100 }).notNull().default('Direct'),
+    /** search / social / referral / direct, or the utm_medium. */
+    medium: varchar('medium', { length: 100 }).notNull().default('direct'),
+    campaign: varchar('campaign', { length: 100 }),
+    /** From the visitor's IP via the offline DB-IP database. The IP itself is not kept. */
+    country: varchar('country', { length: 2 }),
+    region: varchar('region', { length: 100 }),
+    city: varchar('city', { length: 100 }),
+    /** desktop / mobile / tablet / bot / unknown, from the browser's user agent. */
+    device: varchar('device', { length: 10 }).notNull().default('unknown'),
+    browser: varchar('browser', { length: 40 }),
+    os: varchar('os', { length: 40 }),
+    /** Primary language ("en"), time zone and window-width bucket from the browser. */
+    language: varchar('language', { length: 10 }),
+    timeZone: varchar('time_zone', { length: 64 }),
+    colorScheme: varchar('color_scheme', { length: 5 }),
+    /** Daily-rotating hash of IP + user agent (32 hex characters). */
+    visitorHash: varchar('visitor_hash', { length: 32 }).notNull(),
+    /** A visit: views by the same visitor less than 30 minutes apart. */
+    sessionId: uuid('session_id').notNull(),
+    /** First page of its visit. */
+    isEntry: boolean('is_entry').notNull().default(false),
+    /** Crawlers and scripts that run JavaScript. Kept apart from human traffic. */
+    isBot: boolean('is_bot').notNull().default(false),
+    /** Seconds the page was visible, reported when the visitor leaves (null if never reported). */
+    durationSeconds: integer('duration_seconds'),
+  },
+  (table) => [
+    index('page_views_created_at_idx').on(table.createdAt),
+    index('page_views_visitor_idx').on(table.visitorHash, table.createdAt),
+    index('page_views_session_idx').on(table.sessionId),
+  ],
+)
+
+/** Marketing actions: button clicks (from the browser) and sign-ups, contact form, trials (server). */
+export const analyticsEvents = pgTable(
+  'analytics_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    name: varchar('name', { length: 40 }).notNull(),
+    /** Which button, for button clicks. */
+    label: varchar('label', { length: 40 }),
+    visitorHash: varchar('visitor_hash', { length: 32 }).notNull(),
+    /** First-touch attribution, copied from the visitor's first page view that day. Null if unknown. */
+    sessionId: uuid('session_id'),
+    source: varchar('source', { length: 100 }),
+    medium: varchar('medium', { length: 100 }),
+    campaign: varchar('campaign', { length: 100 }),
+    country: varchar('country', { length: 2 }),
+    region: varchar('region', { length: 100 }),
+  },
+  (table) => [index('analytics_events_created_at_idx').on(table.createdAt)],
+)
+
+/**
+ * What is left of old page views after the raw rows are deleted: one row per day, kind of
+ * breakdown ("total", "country", "source"…) and value. Kept forever; contains no personal data.
+ */
+export const analyticsDaily = pgTable(
+  'analytics_daily',
+  {
+    day: date('day').notNull(),
+    dimension: varchar('dimension', { length: 20 }).notNull(),
+    value: varchar('value', { length: 150 }).notNull(),
+    views: integer('views').notNull(),
+    visitors: integer('visitors').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.dimension, table.value] })],
+)
+
 export type UserRow = typeof users.$inferSelect
 export type SessionRow = typeof sessions.$inferSelect
 export type EmailTokenRow = typeof emailTokens.$inferSelect
@@ -398,3 +486,5 @@ export type TaskMessageRow = typeof taskMessages.$inferSelect
 export type TaskUpdateRow = typeof taskUpdates.$inferSelect
 export type AuditLogRow = typeof auditLog.$inferSelect
 export type ContactMessageRow = typeof contactMessages.$inferSelect
+export type PageViewRow = typeof pageViews.$inferSelect
+export type AnalyticsEventRow = typeof analyticsEvents.$inferSelect

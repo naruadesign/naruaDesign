@@ -47,6 +47,7 @@ export default [
         route('admin/tasks', 'routes/admin/tasks.tsx'),
         route('admin/tasks/:id', 'routes/admin/task.tsx'),
         route('admin/messages', 'routes/admin/messages.tsx'),
+        route('admin/analytics', 'routes/admin/analytics.tsx'),
         route('admin/audit', 'routes/admin/audit.tsx'),
         route('admin/team', 'routes/admin/team.tsx'),
       ]),

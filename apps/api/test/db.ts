@@ -1,5 +1,6 @@
 import { createDb } from '../src/db/client'
 import { createAdminRepository } from '../src/modules/admin/admin.repository'
+import { createAnalyticsRepository } from '../src/modules/analytics/analytics.repository'
 import { createEmailTokensRepository } from '../src/modules/auth/emailTokens.repository'
 import { createRecoveryCodesRepository } from '../src/modules/auth/recoveryCodes.repository'
 import { createSessionsRepository } from '../src/modules/auth/sessions.repository'
@@ -29,12 +30,13 @@ export function createDbTestDeps(options?: Parameters<typeof createTestDeps>[0])
     admin: createAdminRepository(db),
     tasks: createTasksRepository(db),
     trials: createTrialsRepository(db),
+    analytics: createAnalyticsRepository(db),
   }
 
   /** Empties every table so each test starts clean. */
   async function reset() {
     await db.execute(
-      'truncate users, contact_messages, stripe_events, sms_messages, audit_log restart identity cascade',
+      'truncate users, contact_messages, stripe_events, sms_messages, audit_log, page_views, analytics_events, analytics_daily restart identity cascade',
     )
   }
 

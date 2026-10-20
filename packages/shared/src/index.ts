@@ -2,6 +2,7 @@
 export * from './admin-types'
 export * from './billing'
 export * from './schemas/admin'
+export * from './schemas/analytics'
 export * from './schemas/auth'
 export * from './schemas/contact'
 export * from './schemas/tasks'

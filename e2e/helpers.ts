@@ -57,3 +57,7 @@ export async function grantPlan(email: string) {
   )
   await client.end()
 }
+
+/** A normal browser's user agent: Playwright's default says "HeadlessChrome", which counts as a crawler. */
+export const VISITOR_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'

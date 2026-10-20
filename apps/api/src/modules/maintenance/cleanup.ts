@@ -15,10 +15,19 @@ interface CleanupDeps {
   tokens: EmailTokensRepository
   /** The activity log (optional). */
   actionLog?: ActionLog
+  /** Rolls old site-analytics rows into daily summaries and deletes them (optional). */
+  purgeAnalytics?: () => Promise<{ views: number; events: number }>
 }
 
 /** Deletes expired sessions, used/expired email links, and abandoned sign-ups. */
-export async function runCleanup({ logger, users, sessions, tokens, actionLog }: CleanupDeps) {
+export async function runCleanup({
+  logger,
+  users,
+  sessions,
+  tokens,
+  actionLog,
+  purgeAnalytics,
+}: CleanupDeps) {
   const now = new Date()
   const removed = {
     sessions: await sessions.deleteExpired(now),
@@ -26,6 +35,7 @@ export async function runCleanup({ logger, users, sessions, tokens, actionLog }:
     unverifiedUsers: await users.deleteUnverifiedCreatedBefore(
       new Date(now.getTime() - UNVERIFIED_ACCOUNT_TTL),
     ),
+    analyticsRows: purgeAnalytics ? await purgeAnalytics().then((r) => r.views + r.events) : 0,
   }
   logger.info({ removed }, 'Cleanup finished')
   actionLog?.log('info', 'cleanup.ts', 'finished', removed)

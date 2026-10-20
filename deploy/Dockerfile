@@ -38,8 +38,10 @@ COPY apps/api/drizzle apps/api/drizzle
 WORKDIR /app/apps/api
 # Uploaded task images live here (a Docker volume).
 # The plain-text activity log (one file per UTC day; today and yesterday are kept) lives here too.
-RUN mkdir -p /data/uploads /data/logs && chown -R node:node /data
+RUN mkdir -p /data/uploads /data/logs /data/geoip && chown -R node:node /data
 ENV UPLOAD_DIR=/data/uploads
+# The visitor-location database (DB-IP City Lite) is downloaded here and refreshed monthly (a volume).
+ENV GEOIP_DB_PATH=/data/geoip/dbip-city-lite.mmdb
 ENV LOG_DIR=/data/logs
 USER node
 EXPOSE 4000

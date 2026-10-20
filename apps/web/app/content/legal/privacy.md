@@ -12,31 +12,33 @@ The data controller is **[LEGAL ENTITY NAME]**, [BUSINESS ADDRESS]. Contact: **i
 
 **Information you give us**
 
-| When | What |
-|---|---|
-| Creating an account | Email address, country calling code, phone number, password (stored only as a one-way hash, never in readable form) |
-| Using the contact form | Name, email address, subject, message |
-| Working with us | Project requests, task details, comments, files, and your Trello username |
-| Subscribing | Your chosen plan and billing period. Card details go directly to Stripe and are never stored by us. From Stripe we receive a customer ID, subscription status, and payment outcomes. |
+| When                   | What                                                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Creating an account    | Email address, country calling code, phone number, password (stored only as a one-way hash, never in readable form)                                                                  |
+| Using the contact form | Name, email address, subject, message                                                                                                                                                |
+| Working with us        | Project requests, task details, comments, files, and your Trello username                                                                                                            |
+| Subscribing            | Your chosen plan and billing period. Card details go directly to Stripe and are never stored by us. From Stripe we receive a customer ID, subscription status, and payment outcomes. |
 
 **Information collected automatically**
 
 - **Technical and security data:** IP address, browser and device type, sign-in times, failed sign-in attempts, server logs, and a short-lived activity log of the pages you open and the actions you take in the Service (with your email address and IP address) for debugging. We use these to keep accounts secure and the Service running.
+- **Website statistics (public pages only):** when you open one of our public pages (home, about, pricing, contact, terms, privacy) we count the visit. We record the page, when it was opened, which website or campaign sent you (for example Google or a link tagged by us), your browser, operating system and device type, your browser's language and time zone, your screen width, whether your device prefers a light or dark display, and roughly where you are (country, state or province, and sometimes city), which we work out from your IP address on our own server using an offline database. **We do not keep your IP address in these statistics, we set no cookie and we do not build a profile of you** (your IP address appears only in the short-lived technical activity log described above, and the statistics requests are left out of that log unless we are investigating a fault): to count a visitor once per day we use a one-way code made from your IP address and browser together with a secret key and the date, which changes every day, so it cannot be traced back to you or followed from one day to the next. We also note when you press buttons that lead to contacting us or signing up (for example "Book a call") and when you send the contact form, create an account or start a trial, and credit it to the source of your first visit that day. We do not count visits to the sign-in pages, your dashboard or the admin area, or visits by our own team, and we respect the "Do Not Track" and Global Privacy Control settings of your browser. You can also switch counting off at the bottom of this page. Location data is provided by [DB-IP.com](https://db-ip.com).
 - **Cookies:** see section 4.
 
 We do not intentionally collect sensitive categories of data (such as health or biometric data), and we ask you not to send them.
 
 ## 2. How we use your information
 
-| Purpose | Legal basis (GDPR) |
-|---|---|
-| Creating and securing your account, verifying your email, signing you in | Performing our contract with you |
-| Delivering design work, showing task progress, and syncing with Trello | Performing our contract with you |
-| Processing subscriptions, renewals, and failed-payment notices (email and SMS) | Performing our contract with you |
-| Replying to contact-form messages | Our legitimate interest in responding to enquiries |
-| Preventing fraud, spam, and abuse; keeping logs | Our legitimate interest in protecting the Service |
-| Keeping financial records | Legal obligation |
-| Product news or offers | Your consent. You can opt out at any time. |
+| Purpose                                                                               | Legal basis (GDPR)                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Creating and securing your account, verifying your email, signing you in              | Performing our contract with you                                   |
+| Delivering design work, showing task progress, and syncing with Trello                | Performing our contract with you                                   |
+| Processing subscriptions, renewals, and failed-payment notices (email and SMS)        | Performing our contract with you                                   |
+| Replying to contact-form messages                                                     | Our legitimate interest in responding to enquiries                 |
+| Preventing fraud, spam, and abuse; keeping logs                                       | Our legitimate interest in protecting the Service                  |
+| Understanding how people find and use our public pages (anonymous website statistics) | Our legitimate interest in improving the Service and our marketing |
+| Keeping financial records                                                             | Legal obligation                                                   |
+| Product news or offers                                                                | Your consent. You can opt out at any time.                         |
 
 We do not sell your personal information, and we do not use it for third-party advertising.
 
@@ -48,25 +50,25 @@ We send emails that are necessary for your account, such as email verification, 
 
 We only use cookies that are strictly necessary for the Service to work:
 
-| Cookie | Purpose | Duration |
-|---|---|---|
-| Session | Keeps you signed in | Until you close your browser, or up to 400 days if you choose "Remember me" |
-| Security (CSRF) | Protects forms from cross-site attacks | Same as session |
+| Cookie          | Purpose                                | Duration                                                                    |
+| --------------- | -------------------------------------- | --------------------------------------------------------------------------- |
+| Session         | Keeps you signed in                    | Until you close your browser, or up to 400 days if you choose "Remember me" |
+| Security (CSRF) | Protects forms from cross-site attacks | Same as session                                                             |
 
-Our contact and sign-up forms use Cloudflare Turnstile to block bots, which may process technical data about your browser for that purpose. We do not use advertising or cross-site tracking cookies. If we add analytics in the future, we will update this policy and ask for consent where required.
+Our contact and sign-up forms use Cloudflare Turnstile to block bots, which may process technical data about your browser for that purpose. We do not use advertising or cross-site tracking cookies. Our website statistics (section 1) work without cookies or other identifiers stored on your device.
 
 ## 5. Who we share information with
 
 We share personal information only with service providers who help us run the Service and who are bound to protect it:
 
-| Provider | Role |
-|---|---|
-| Hetzner Online | Hosts our servers and database ([SERVER LOCATION]) |
-| Stripe | Payment processing and subscription management |
-| [EMAIL PROVIDER] | Sends account and notification emails |
-| [SMS PROVIDER] | Sends payment-related text messages |
-| Atlassian (Trello) | Task boards for your project requests |
-| Cloudflare | Website security, bot protection, and delivery |
+| Provider           | Role                                               |
+| ------------------ | -------------------------------------------------- |
+| Hetzner Online     | Hosts our servers and database ([SERVER LOCATION]) |
+| Stripe             | Payment processing and subscription management     |
+| [EMAIL PROVIDER]   | Sends account and notification emails              |
+| [SMS PROVIDER]     | Sends payment-related text messages                |
+| Atlassian (Trello) | Task boards for your project requests              |
+| Cloudflare         | Website security, bot protection, and delivery     |
 
 We may also disclose information if the law requires it, to protect our rights or users' safety, or as part of a merger or sale of our business, in which case this policy will continue to apply.
 
@@ -76,14 +78,16 @@ Some providers may process data outside your country. Where data leaves the UK o
 
 ## 7. How long we keep data
 
-| Data | Kept for |
-|---|---|
-| Account and project data | While your account is active, then deleted within [30] days of closing it |
-| Contact-form messages | [24] months |
-| Security and server logs | [90] days |
+| Data                                                                                                           | Kept for                                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Account and project data                                                                                       | While your account is active, then deleted within [30] days of closing it    |
+| Contact-form messages                                                                                          | [24] months                                                                  |
+| Security and server logs                                                                                       | [90] days                                                                    |
 | Activity log (a plain-text debugging log of requests and actions, including your email address and IP address) | 2 days (today's and yesterday's file; older files are deleted automatically) |
-| Billing and tax records | As long as the law requires (typically [6–10] years) |
-| Unverified accounts | Deleted after [7] days |
+| Website statistics: individual page views (no IP address, no personal data)                                    | [14] months, then only daily totals                                          |
+| Website statistics: daily totals (no personal data)                                                            | Kept                                                                         |
+| Billing and tax records                                                                                        | As long as the law requires (typically [6–10] years)                         |
+| Unverified accounts                                                                                            | Deleted after [7] days                                                       |
 
 ## 8. How we protect your data
 

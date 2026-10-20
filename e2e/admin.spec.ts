@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { Secret, TOTP } from 'otpauth'
 import sharp from 'sharp'
+import { visitorShowsUpInAnalytics } from './analyticsJourney'
 import { grantPlan, promote, registerAndActivate, runId, signIn } from './helpers'
 import { latestLinkTo } from './mailpit'
 
@@ -26,7 +27,7 @@ const png = (color: string) =>
     .toBuffer()
 
 test('owner sets up 2FA, manages a client task; the client sees it', async ({ browser }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   const ownerPage = await (await browser.newContext()).newPage()
   const clientPage = await (await browser.newContext()).newPage()
 
@@ -217,4 +218,6 @@ test('owner sets up 2FA, manages a client task; the client sees it', async ({ br
   await ownerPage.getByLabel('Authentication code').fill(totp(secret, 30))
   await ownerPage.getByRole('button', { name: 'Verify' }).click()
   await expect(ownerPage.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  // --- Site analytics: a visitor's page views and button click show up for the owner ---
+  await visitorShowsUpInAnalytics(browser, ownerPage)
 })

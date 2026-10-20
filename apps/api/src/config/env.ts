@@ -51,6 +51,12 @@ const envSchema = z
     /** Browser activity in the log: on for local and staging, off in production unless set. */
     CLIENT_LOG: z.enum(['on', 'off']).optional(),
     UPLOAD_DIR: z.string().default('./data/uploads'),
+    /** Offline visitor-location database (DB-IP "City Lite"). Missing file = countries show as unknown. */
+    GEOIP_DB_PATH: z.string().default('./data/geoip/dbip-city-lite.mmdb'),
+    /** Download and refresh the database monthly. Default: on in production, off elsewhere. */
+    GEOIP_AUTO_UPDATE: z.stringbool().optional(),
+    /** How long raw page views are kept; older ones are rolled up into daily summaries. */
+    ANALYTICS_RETENTION_MONTHS: z.coerce.number().int().min(1).max(120).default(14),
     /** Maximum number of admin accounts (not counting the owner). */
     MAX_ADMINS: z.coerce.number().int().min(0).default(10),
 
@@ -144,6 +150,11 @@ const envSchema = z
   })
 
 export type Env = z.infer<typeof envSchema>
+
+/** Whether the visitor-location database is downloaded and refreshed automatically. */
+export function geoAutoUpdate(env: Env): boolean {
+  return env.GEOIP_AUTO_UPDATE ?? env.NODE_ENV === 'production'
+}
 
 /** Whether the browser may send its activity (clicks, page changes, errors) to the log. */
 export function clientLogEnabled(env: Env): boolean {

@@ -28,6 +28,7 @@ description: Pick up work on Narua Design where the last session left off. Use a
 | Admin task page, update attachments, status, unread badge | `admin-task-workspace`                                |
 | Contact / call-request form                               | `contact-form`                                        |
 | Debug log (what happened, who did what)                   | `activity-log`                                        |
+| Site visits, locations, conversions (admin Analytics)     | `site-analytics`                                      |
 
 ## Rules that always apply
 

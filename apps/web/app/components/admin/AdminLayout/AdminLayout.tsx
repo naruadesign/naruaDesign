@@ -10,6 +10,7 @@ const LINKS = [
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/tasks', label: 'Tasks' },
   { to: '/admin/messages', label: 'Messages', badge: 'unreadMessages' as const },
+  { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/audit', label: 'Audit log' },
 ]
 

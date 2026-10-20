@@ -190,6 +190,16 @@ npm run dev                  # web http://localhost:5173, api http://localhost:4
 - [ ] Rotation: stop the server, rename the file to yesterday's date and create an old one (`touch logs/narua-2026-01-01.log`), start the server: the old file is deleted, yesterday's stays, a new file for today starts. (At UTC midnight the same happens automatically.)
 - [ ] On the production build (`CLIENT_LOG` unset) no `[browser]` lines are written; on staging (`CLIENT_LOG=on`) they are.
 
+## 10e. Site analytics (admin → Analytics)
+
+- [ ] Sign in as the owner and open **Analytics** in the admin sidebar. Run `npm run analytics:seed -w @narua/api -- --clear 60` first for sample data: the six tiles, the chart, top pages, sources, countries, states, cities, campaigns, devices, busiest hours and Conversions all fill in. Pick **Today / Last 7 days / 30 / 90 / 12 months**: the old numbers stay (dimmed) while the new ones load. Every number is compared with the period before (green = better, red = worse).
+- [ ] Hover the chart: a line and a readout (day, page views, visitors). Click it and use the left/right arrow keys; **Show table** lists the same numbers. Toggle the dark theme: everything stays readable. Narrow the window to phone width: no sideways scrolling.
+- [ ] Real visits: clear the sample data (`-- --clear` with `0` is fine, or just look at "Today"), open a **private window**, visit `/`, `/pricing`, `/about`, click **Book a call**. Within a minute they appear (Top pages, "Button clicks" under Conversions). On your own computer the country shows as **Unknown** (127.0.0.1); the page says the location database is not installed. After `npm run geoip:update -w @narua/api` (about 100 MB) a real visitor from the internet would show a country.
+- [ ] Your own visits as owner/admin are **not** counted (browse the public pages while signed in as the owner: the numbers do not move). Visiting `/dashboard` or `/login` is never counted.
+- [ ] Privacy: on **/privacy** tick "Do not count my visits": visit other pages, nothing is sent (browser dev tools → Network shows no `/api/analytics/` calls) and the box stays ticked after a reload. Browsers with "Do Not Track" or Global Privacy Control are not counted either.
+- [ ] Sending the contact form, creating an account and starting the free trial each add one to Conversions, credited to the source of the visitor's first visit that day (use a private window that first opened a public page).
+- [ ] The database holds no IP address: `select * from page_views limit 3;` shows a 32-character `visitor_hash`, country/region/city, device, browser, source, but no IP and no user-agent text.
+
 ## 11. Security spot checks
 
 - [ ] Cookie `narua_session` is `HttpOnly` (DevTools → Application → Cookies). Nothing sensitive in localStorage.

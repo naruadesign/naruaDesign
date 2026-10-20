@@ -85,6 +85,13 @@
       "when": 1792183848780,
       "tag": "0011_sharp_morlun",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792513277388,
+      "tag": "0012_site_analytics",
+      "breakpoints": true
     }
   ]
 }

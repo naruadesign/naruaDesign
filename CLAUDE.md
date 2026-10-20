@@ -15,7 +15,7 @@ Read this file before making changes.
 - **apps/api** — Node 22 + Express 5 + TypeScript (bundled with esbuild)
 - **packages/shared** — zod schemas and helpers used by BOTH web and api
 - **Database** — PostgreSQL (Docker), accessed with Drizzle ORM. Schema: `apps/api/src/db/schema.ts`, migrations: `apps/api/drizzle/`
-- **Hosting** — Hetzner server, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`
+- **Hosting** — Hetzner server, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`; how the server and the deployment work end to end (files, images, endpoints, CI): `docs/SERVER_AND_DEPLOYMENT.md`
 
 Node 22 is required: `export PATH="/opt/homebrew/opt/node@22/bin:$PATH"`
 
@@ -31,6 +31,8 @@ npm run db:migrate -w @narua/api    # apply migrations to the database
 npm run test:db -w @narua/api       # API tests against a real Postgres ("narua_test"; needs services:up)
 npm run test:e2e      # browser tests: accounts, pricing, admin (needs services:up + db:migrate)
 npm run admin:promote -w @narua/api -- you@example.com owner   # make an activated account the owner
+npm run analytics:seed -w @narua/api -- --clear 60   # fill the DEV database with 60 days of sample visits (admin → Analytics); refuses anything but a local database
+npm run geoip:update -w @narua/api   # download the visitor-location database (DB-IP City Lite, ~100 MB) for local use
 npm run prod:local    # exact production Docker stack on http://localhost:8080 (first: cp deploy/local.env.example deploy/local.env)
 npm run prod:local:down
 npm run format        # Prettier
@@ -46,6 +48,7 @@ npm run format        # Prettier
 | Yearly discount                                            | `packages/shared/src/pricing.ts`                                                           |
 | Nav and footer links                                       | `apps/web/app/content/navigation.ts`                                                       |
 | Site name, email, logo                                     | `apps/web/app/content/site.ts`                                                             |
+| Which pages are counted by analytics                       | `packages/shared/src/schemas/analytics.ts` (`ANALYTICS_PATHS`)                             |
 | Terms / Privacy text                                       | `apps/web/app/content/legal/*.md` (fill the `[PLACEHOLDERS]`)                              |
 | Colors, fonts, spacing (light + dark)                      | `apps/web/app/styles/tokens.css`                                                           |
 | Global reset / element defaults                            | `apps/web/app/styles/base.css`                                                             |
@@ -140,6 +143,17 @@ npm run format        # Prettier
 - For users with a plan or trial, the **first thing on the dashboard, above the "Dashboard" title**, is `components/billing/SubscriptionPanel`: **collapsed by default** (one small summary line) for paying users and **expanded by default for free-trial users** (they are asked "Continue subscription?"); click the header to open or close it. Expanded: the trial question (`TrialBanner`: expiry, "Continue subscription?" Yes / No) for free-trial users, or the plan details with Manage billing (`PlanDetails`) for paid users. **Collapsed: everything in one small line** (`subscriptionSummaryLine`, e.g. "Pro · Monthly · $1,900.00/month · renews Nov 16, 2026" or "Free trial · Pro access · expires …").
 - Users without access see the plan cards (and the deactivation alert) instead; the panel is not shown.
 
+## Site analytics (Admin → Analytics)
+
+- **What:** who views the **public pages only** (`/`, `/about`, `/pricing`, `/contact`, `/terms`, `/privacy`; `ANALYTICS_PATHS` in `packages/shared/src/schemas/analytics.ts`): views, visitors, visits, bounce rate, time per visit, pages per visit (each against the period before), top pages with entry/exit, sources and campaigns (`utm_*`), countries / **states and provinces** / cities (a city only shows with ≥ 5 visitors), devices, browsers, systems, languages, busiest weekdays and hours, and conversions (button clicks, contact form sent, accounts created, trials started, each credited to the visitor's first source and country that day). Page `/admin/analytics`, API `GET /api/admin/analytics?range=today|7d|30d|90d|12m&tz=<browser time zone>`.
+- **Privacy design (owner decisions 2026-10-20):** no cookie, **no IP address stored**, no fingerprinting. A visitor is `HMAC(APP_SECRET, UTC day | IP | user agent)`: the same person is one visitor within a day and never recognisable across days, so "visitors" over a week are visitor-days. Location comes from an **offline** database on our server (DB-IP "City Lite", free, CC BY 4.0, credited on the admin page; the IP is looked up in memory and dropped). Not counted: staff (admin/owner sessions), "Do Not Track", Global Privacy Control, visitors who tick the opt-out at the bottom of the Privacy page (`AnalyticsOptOut`, saved in that browser), private pages. Crawlers that run JavaScript are flagged (`is_bot`) and shown separately. The Privacy Policy text (`content/legal/privacy.md`) describes all this: a lawyer must read it (worldwide visitors; no consent banner planned).
+- **Data:** tables `page_views`, `analytics_events`, `analytics_daily` (migration `0012`). Raw rows are kept **14 months** (`ANALYTICS_RETENTION_MONTHS`); the hourly clean-up rolls older rows into `analytics_daily` (day × dimension × value, no personal data, kept forever) and deletes them. The archive is stored but **not displayed yet**.
+- **Code:** browser `apps/web/app/lib/analytics.ts` + `components/layout/PageviewTracker` (in `SiteLayout`; first page of a visit sends the referrer and `utm_*`, later pages don't; `navigator.sendBeacon`; button clicks = links to `#contact`, `/contact`, `/register`, `/subscribe`, labelled by their text); API `apps/api/src/modules/analytics/` (`analytics.lib.ts` pure helpers, `geoip.ts`, `analytics.repository.ts` all SQL, `analytics.service.ts`, `analytics.routes.ts` incl. `conversionTracker`); admin page `routes/admin/analytics.tsx` with `components/admin/analytics/` (`TrendChart`, `BarList`, `ColumnChart`, `format.ts`). Charts are plain SVG/HTML (no chart library), follow the dataviz rules (thin marks, legend, hover + keyboard readout, table view, light/dark).
+- **Location database:** `GEOIP_DB_PATH` (`/data/geoip` volume in Docker). Servers download it at start-up and refresh it monthly (`GEOIP_AUTO_UPDATE`, default on in production); it needs about 130 MB of RAM in the API. Without the file everything is "Unknown" and the dashboard says so. Locally all visits come from 127.0.0.1 (no location): use `npm run analytics:seed` to see the dashboard.
+- The statistics beacons (`POST /api/analytics/view|leave|event`) are **left out of the activity log** except in `ACTION_LOG=debug` (so the log does not collect visitors' IPs for them).
+- **Open for production:** `www.naruadesign.com` must redirect to `naruadesign.com` (or the other way round), otherwise the numbers and the search ranking split; the Caddy site address is a single host today.
+- Skill: `site-analytics`.
+
 ## Header user menu (clients and admins)
 
 - When signed in, the site header shows the Dashboard (Admin) button and, right after it, a round **avatar** (first letter of the email) = `components/layout/UserMenu`. Its dropdown: "Signed in as <email>", **Account settings**, **Subscription** (clients, `/account#subscription`) or **Admin panel** (admins), **Log out**. Closes on Escape, outside click and navigation. On phones the same items are listed in the hamburger menu (`UserMenuList`).
@@ -183,6 +197,7 @@ Project skills (workflows) in `.claude/skills/`:
 - `activity-log` — the daily plain-text activity log (format, redaction, rotation, browser events)
 - `admin-task-workspace` — the admin's three-tab task page, update attachments, status form, unread chat badge
 - `client-workspace-and-chat` — dashboard two-column workspace, tabs, search/sort, one-open-task rule, task chat
+- `site-analytics` — admin Analytics page, page-view tracking, privacy rules, location database, retention
 
 Project agents in `.claude/agents/`:
 

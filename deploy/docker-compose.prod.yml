@@ -57,6 +57,7 @@ services:
     volumes:
       - uploads:/data/uploads
       - logs:/data/logs
+      - geoip:/data/geoip
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -87,5 +88,6 @@ volumes:
   clamdb:
   uploads:
   logs:
+  geoip:
   caddy_data:
   caddy_config:

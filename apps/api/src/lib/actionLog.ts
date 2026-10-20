@@ -246,7 +246,16 @@ const QUIET_REQUESTS = [
   /^\/api\/auth\/me$/,
   /^\/api\/projects\/[^/]+\/messages$/,
 ]
-const QUIET_METHODS = new Set(['listMessagesForClient', 'listMessagesForAdmin'])
+const QUIET_METHODS = new Set([
+  'listMessagesForClient',
+  'listMessagesForAdmin',
+  // Website statistics beacons (one per page view of every visitor): not in the normal log.
+  'recordView',
+  'recordLeave',
+  'recordEvent',
+])
+/** Posted by the public pages for the site statistics; never written outside debug mode. */
+const QUIET_POSTS = /^\/api\/analytics\/(view|leave|event)$/
 
 /** One line per request: method, path (no query string), status, time, who, from where. */
 export function requestLog(log: ActionLog): RequestHandler {
@@ -254,7 +263,9 @@ export function requestLog(log: ActionLog): RequestHandler {
     const started = Date.now()
     res.on('finish', () => {
       const route = req.originalUrl.split('?')[0] ?? req.originalUrl
-      const quiet = req.method === 'GET' && QUIET_REQUESTS.some((pattern) => pattern.test(route))
+      const quiet =
+        (req.method === 'GET' && QUIET_REQUESTS.some((pattern) => pattern.test(route))) ||
+        (req.method === 'POST' && QUIET_POSTS.test(route))
       const status = res.statusCode
       const level: LogLevel =
         status >= 500 ? 'error' : status >= 400 ? 'warn' : quiet ? 'debug' : 'info'

@@ -21,7 +21,7 @@ Goal: `https://staging.naruadesign.com` runs the same Docker images as productio
    sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && systemctl restart ssh
    ```
 3. **DNS** (Squarespace): an `A` record `staging` → the server's IPv4 (and `AAAA` for IPv6 if you use it). Wait until `dig staging.naruadesign.com` shows it. Caddy gets the HTTPS certificate automatically, but only once DNS points at the server and ports 80/443 are open.
-4. **Resend:** add and verify `naruadesign.com` (DNS records in Squarespace), create an API key. SMTP settings: host `smtp.resend.com`, port `465`, `SMTP_SECURE=true`, user `resend`, password = the API key.
+4. **Resend:** add and verify `naruadesign.com` (DNS records in Squarespace), create an API key. SMTP settings: host `smtp.resend.com`, port **`2465`** (Hetzner blocks 25 and 465; test with `timeout 6 bash -c '</dev/tcp/smtp.resend.com/2465' && echo open`), `SMTP_SECURE=true`, user `resend`, password = the API key. The domain must show **Verified** in Resend (DKIM/SPF/MX records on `resend._domainkey` and `send`, added in Squarespace) or Resend answers `550 domain is not verified`.
 5. **Cloudflare Turnstile:** create a widget for `staging.naruadesign.com`; keep the **site key** (public) and **secret**.
 6. **Stripe (test mode / sandbox):** follow skill `stripe-sandbox-setup`: 4 recurring Prices with lookup keys (`pro_monthly`, `pro_yearly`, `enterprise_monthly`, `enterprise_yearly`), 4 Payment Links redirecting to `https://staging.naruadesign.com/billing/success`, a restricted key (Subscriptions Write, Customers Read, Customer portal Write). The webhook comes in step 9.
 7. **Twilio** (optional): without keys, texts are only written to the log.
@@ -45,7 +45,7 @@ Goal: `https://staging.naruadesign.com` runs the same Docker images as productio
    APP_SECRET=...
    ENCRYPTION_KEY=...
    SMTP_HOST=smtp.resend.com
-   SMTP_PORT=465
+   SMTP_PORT=2465                      # NOT 465: Hetzner blocks outgoing ports 25 and 465 (2465 is Resend's alternative, same secure connection)
    SMTP_SECURE=true
    SMTP_USER=resend
    SMTP_PASS=...                       # Resend API key
@@ -114,3 +114,11 @@ Goal: `https://staging.naruadesign.com` runs the same Docker images as productio
 ## Rollback
 
 Every deploy is tagged `sha-<commit>`. On the server: `export API_IMAGE=ghcr.io/naruadesign/naruadesign-api:sha-OLD WEB_IMAGE=ghcr.io/naruadesign/naruadesign-web:staging-sha-OLD ENV_FILE=$PWD/prod.env && docker compose -p narua-staging --env-file prod.env -f docker-compose.prod.yml up -d --no-build`. Migrations only move forward, so restore a database backup if a migration must be undone.
+
+## Troubleshooting (learned during the first staging deploy)
+
+- **`scp … No such file or directory` in "Roll out":** `~deploy/narua-staging/` or its `prod.env` is missing. Create it as the `deploy` user, not as `root` (a root login puts it in `/root`).
+- **Contact form email "Connection timeout":** outgoing port 465 is blocked by Hetzner; use `SMTP_PORT=2465`.
+- **`550 The naruadesign.com domain is not verified`:** verify the domain in Resend (DNS records above).
+- **Restarting a service by hand:** the stack needs the deploy's image names, so export them first (`API_IMAGE`/`WEB_IMAGE` from `docker inspect narua-staging-api-1 --format '{{.Config.Image}}'`, and `ENV_FILE`), otherwise Compose tries to pull a non-existent `narua-api`. `prod.env` changes only take effect when the container is recreated (`up -d --no-build --force-recreate api`).
+- **Where things live:** config in `~/narua-staging/`, data in Docker volumes `narua-staging_{pgdata,uploads,logs,clamdb,caddy_data}`, the activity log in the `logs` volume (`docker compose -p narua-staging exec api tail -f /data/logs/narua-$(date -u +%F).log`).

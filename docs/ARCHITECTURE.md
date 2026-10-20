@@ -54,26 +54,27 @@ Vitest, Supertest, Playwright (tests) · Docker for local services.
 
 ## 2. User stories
 
-| As a…                             | I want to…                                        | How it works (where to look)                                                                                |
-| --------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Visitor**                       | read about Narua and see prices                   | Pre-rendered pages: `apps/web/app/routes/home.tsx` and others; copy is in `apps/web/app/content/*`          |
-| Visitor                           | send a message without an account                 | Contact form → `POST /api/contact` → saved in `contact_messages` + emailed to `info@naruadesign.com` (§9.1) |
-| Visitor                           | create an account                                 | `/register` → `POST /api/auth/register` → activation email (§9.2)                                           |
-| **New user**                      | activate my account                               | Email link → `/verify-email?token=…` → `POST /api/auth/verify-email` (§9.2)                                 |
-| User                              | sign in and stay signed in                        | `/login` (+ "Remember me" = 400-day cookie) → `POST /api/auth/login` (§9.3)                                 |
-| User                              | reset a forgotten password                        | `/forgot-password` → email → `/reset-password?token=…` (§9.4)                                               |
-| **Signed-in user without a plan** | see the plans and start a trial or subscribe      | Dashboard shows _only_ "Choose a plan" (`ChoosePlan` in `components/billing/PlanCard.tsx`) (§9.6)           |
-| User                              | try Pro free for 7 days                           | "Start 7-day free trial" → confirm dialog → in-app trial, no card (§9.6b)                                   |
-| **Subscriber / trial user**       | follow my projects task by task                   | Dashboard "Your projects" → `/projects/:id` → `GET /api/projects/:id` (§9.8)                                |
-| Subscriber                        | change card, plan, or cancel                      | "Manage billing" → Stripe Customer Portal → webhooks update our DB (§9.7)                                   |
-| Subscriber                        | be told if a payment fails                        | `invoice.payment_failed` webhook → email + SMS to me and the owner (§9.7)                                   |
-| Any user                          | manage my account                                 | `/account`: phone, email change (re-confirmed), password, devices, data export, delete                      |
-| **Owner**                         | run the admin panel securely                      | `/admin`, password + authenticator code (TOTP), recovery codes (§9.9)                                       |
-| Owner/admin                       | work on a client's task                           | Tasks → task → tabs Client Task (read-only), Provide Update (updates + attachments + status), Chat (§9.10)  |
-| Owner/admin                       | post progress updates the client is emailed about | Task page → "Post update" (internal notes are never emailed) (§9.10)                                        |
-| Owner/admin                       | read contact messages                             | `/admin/messages` (read / archive)                                                                          |
-| **Owner**                         | add up to 10 admins                               | `/admin/team` (owner only)                                                                                  |
-| Owner                             | know who changed what                             | `/admin/audit`: every admin action is logged                                                                |
+| As a…                             | I want to…                                            | How it works (where to look)                                                                                |
+| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Visitor**                       | read about Narua and see prices                       | Pre-rendered pages: `apps/web/app/routes/home.tsx` and others; copy is in `apps/web/app/content/*`          |
+| Visitor                           | send a message without an account                     | Contact form → `POST /api/contact` → saved in `contact_messages` + emailed to `info@naruadesign.com` (§9.1) |
+| Visitor                           | create an account                                     | `/register` → `POST /api/auth/register` → activation email (§9.2)                                           |
+| **New user**                      | activate my account                                   | Email link → `/verify-email?token=…` → `POST /api/auth/verify-email` (§9.2)                                 |
+| User                              | sign in and stay signed in                            | `/login` (+ "Remember me" = 400-day cookie) → `POST /api/auth/login` (§9.3)                                 |
+| User                              | reset a forgotten password                            | `/forgot-password` → email → `/reset-password?token=…` (§9.4)                                               |
+| **Signed-in user without a plan** | see the plans and start a trial or subscribe          | Dashboard shows _only_ "Choose a plan" (`ChoosePlan` in `components/billing/PlanCard.tsx`) (§9.6)           |
+| User                              | try Pro free for 7 days                               | "Start 7-day free trial" → confirm dialog → in-app trial, no card (§9.6b)                                   |
+| **Subscriber / trial user**       | follow my projects task by task                       | Dashboard "Your projects" → `/projects/:id` → `GET /api/projects/:id` (§9.8)                                |
+| Subscriber                        | change card, plan, or cancel                          | "Manage billing" → Stripe Customer Portal → webhooks update our DB (§9.7)                                   |
+| Subscriber                        | be told if a payment fails                            | `invoice.payment_failed` webhook → email + SMS to me and the owner (§9.7)                                   |
+| Any user                          | manage my account                                     | `/account`: phone, email change (re-confirmed), password, devices, data export, delete                      |
+| **Owner**                         | run the admin panel securely                          | `/admin`, password + authenticator code (TOTP), recovery codes (§9.9)                                       |
+| Owner/admin                       | work on a client's task                               | Tasks → task → tabs Client Task (read-only), Provide Update (updates + attachments + status), Chat (§9.10)  |
+| Owner/admin                       | post progress updates the client is emailed about     | Task page → "Post update" (internal notes are never emailed) (§9.10)                                        |
+| Owner/admin                       | read contact messages                                 | `/admin/messages` (read / archive)                                                                          |
+| **Owner**                         | add up to 10 admins                                   | `/admin/team` (owner only)                                                                                  |
+| Owner/admin                       | see who visits the site, from where, and what they do | `/admin/analytics` (§9.12): page views, visitors, countries/states, sources, devices, conversions           |
+| Owner                             | know who changed what                                 | `/admin/audit`: every admin action is logged                                                                |
 
 ---
 
@@ -227,6 +228,7 @@ SiteLayout (Header + page + Footer)            components/layout/SiteLayout/Site
 │       ├── /admin/tasks          routes/admin/tasks.tsx      all tasks by status
 │       ├── /admin/tasks/:id      routes/admin/task.tsx       4 tabs: Client Task / Provide Update / History / Chat
 │       ├── /admin/messages       routes/admin/messages.tsx   contact inbox
+│       ├── /admin/analytics      routes/admin/analytics.tsx  who visits the public pages, from where, what they do
 │       ├── /admin/audit          routes/admin/audit.tsx      who did what
 │       └── /admin/team           routes/admin/team.tsx       owner only
 │
@@ -392,20 +394,22 @@ createApp({
 Pattern: **`*.routes.ts`** (HTTP: parse params, call service, send JSON) → **`*.service.ts`**
 (rules, validation via shared zod, emails, audit) → **`*.repository.ts`** (SQL via Drizzle).
 
-| Module                                  | Files                                                                                                                                        | Responsibilities                                                                                                                                                          |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `health`                                | `health.routes.ts`                                                                                                                           | `GET /api/health` → `{status:"ok"}` (uptime checks)                                                                                                                       |
-| `GET /api/log/config` · `POST /api/log` | 🌐                                                                                                                                           | browser activity for the debug log (events batch ≤ 50; no-op unless `CLIENT_LOG` is on)                                                                                   |
-| `contact`                               | `routes`, `service`, `repository`, `contact.email.ts`                                                                                        | Validate → honeypot → Turnstile → **save first** → email the inbox (Reply-To = visitor)                                                                                   |
-| `users`                                 | `users.repository.ts`                                                                                                                        | All reads/writes of `users` (find, create, verify, password, email, phone, 2FA fields, Stripe customer, delete)                                                           |
-| `auth`                                  | `auth.routes/service/emails`, `session.ts`, `sessions.repository`, `emailTokens.repository`, `recoveryCodes.repository`, `twoFactor.service` | Register, activate, login, logout, me, forgot/reset password, confirm email change, 2FA verify. `session.ts` = cookie + `load` middleware + `requireAuth` + `authOf(req)` |
-| `account`                               | `account.routes/service`                                                                                                                     | Signed-in user: profile, change password/email, sessions, 2FA setup, export, delete (blocked while a subscription renews)                                                 |
-| `billing`                               | `billing.routes/service/repository/emails`, `stripe.gateway.ts`                                                                              | Checkout links (trial link for first-time Pro), Customer Portal, **webhooks**, `summary()`, access rule, `requireSubscription` middleware                                 |
-| `notifications`                         | `notifier.ts`                                                                                                                                | `notify.user(user, email, sms?)`, `notify.owner(email, sms?)`: never throws                                                                                               |
-| `sms`                                   | `sms.service.ts`, `sms.repository.ts`                                                                                                        | Twilio REST + **monthly budget cap**; logs instead of sending if Twilio isn't configured                                                                                  |
-| `tasks`                                 | `tasks.service/repository/emails`, `projects.routes.ts`                                                                                      | Tasks CRUD, rich text (sanitized), images (imageStore), updates timeline + client emails. `projects.routes.ts` = client API `/api/projects` and image files `/api/files`  |
-| `admin`                                 | `admin.routes/service/repository`, `admin.guards.ts`                                                                                         | Stats, users (list/filter/detail/actions), contact inbox, audit log, admin team. Guards: `requireAdmin` (role + 2FA), `requireOwner`                                      |
-| `maintenance`                           | `cleanup.ts`                                                                                                                                 | Hourly: delete expired sessions, used/expired email links, never-activated accounts (>7 days)                                                                             |
+| Module                                           | Files                                                                                                                                        | Responsibilities                                                                                                                                                                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analytics`                                      | `analytics.routes/service/repository`, `analytics.lib.ts`, `geoip.ts`                                                                        | Counts public page views and marketing events (no IP stored), location via the offline DB-IP database, dashboard SQL, daily roll-up and purge. `conversionTracker` middleware records contact / sign-up / trial successes |
+| `health`                                         | `health.routes.ts`                                                                                                                           | `GET /api/health` → `{status:"ok"}` (uptime checks)                                                                                                                                                                       |
+| `POST /api/analytics/view` · `/leave` · `/event` | 🌐                                                                                                                                           | website beacons (answer 204, no cookie; rate limit 90/min/IP). Public pages only, never counted for staff / DNT / GPC                                                                                                     |
+| `GET /api/log/config` · `POST /api/log`          | 🌐                                                                                                                                           | browser activity for the debug log (events batch ≤ 50; no-op unless `CLIENT_LOG` is on)                                                                                                                                   |
+| `contact`                                        | `routes`, `service`, `repository`, `contact.email.ts`                                                                                        | Validate → honeypot → Turnstile → **save first** → email the inbox (Reply-To = visitor)                                                                                                                                   |
+| `users`                                          | `users.repository.ts`                                                                                                                        | All reads/writes of `users` (find, create, verify, password, email, phone, 2FA fields, Stripe customer, delete)                                                                                                           |
+| `auth`                                           | `auth.routes/service/emails`, `session.ts`, `sessions.repository`, `emailTokens.repository`, `recoveryCodes.repository`, `twoFactor.service` | Register, activate, login, logout, me, forgot/reset password, confirm email change, 2FA verify. `session.ts` = cookie + `load` middleware + `requireAuth` + `authOf(req)`                                                 |
+| `account`                                        | `account.routes/service`                                                                                                                     | Signed-in user: profile, change password/email, sessions, 2FA setup, export, delete (blocked while a subscription renews)                                                                                                 |
+| `billing`                                        | `billing.routes/service/repository/emails`, `stripe.gateway.ts`                                                                              | Checkout links (trial link for first-time Pro), Customer Portal, **webhooks**, `summary()`, access rule, `requireSubscription` middleware                                                                                 |
+| `notifications`                                  | `notifier.ts`                                                                                                                                | `notify.user(user, email, sms?)`, `notify.owner(email, sms?)`: never throws                                                                                                                                               |
+| `sms`                                            | `sms.service.ts`, `sms.repository.ts`                                                                                                        | Twilio REST + **monthly budget cap**; logs instead of sending if Twilio isn't configured                                                                                                                                  |
+| `tasks`                                          | `tasks.service/repository/emails`, `projects.routes.ts`                                                                                      | Tasks CRUD, rich text (sanitized), images (imageStore), updates timeline + client emails. `projects.routes.ts` = client API `/api/projects` and image files `/api/files`                                                  |
+| `admin`                                          | `admin.routes/service/repository`, `admin.guards.ts`                                                                                         | Stats, users (list/filter/detail/actions), contact inbox, audit log, admin team. Guards: `requireAdmin` (role + 2FA), `requireOwner`                                                                                      |
+| `maintenance`                                    | `cleanup.ts`                                                                                                                                 | Hourly: delete expired sessions, used/expired email links, never-activated accounts (>7 days)                                                                                                                             |
 
 ### 6.4 Every API endpoint
 
@@ -456,6 +460,7 @@ Auth column: 🌐 public · 🔑 signed in · 💳 signed in **+ plan or trial**
 | `GET /api/admin/tasks/:id/messages` · `POST …/messages`                                                   | 🛡                | the team's side of the same chat                                                                                                       |
 | `GET /api/files/task-files/:id`                                                                           | 💳               | download a non-image attachment (task owner or admin)                                                                                  |
 | `GET /api/admin/messages?archived=&page=` · `PATCH /api/admin/messages/:id`                               | 🛡                | contact inbox                                                                                                                          |
+| `GET /api/admin/analytics?range=&tz=`                                                                     | 🛡                | the Analytics dashboard (one JSON report; range today/7d/30d/90d/12m, days cut in the admin's time zone `tz`)                          |
 | `GET /api/admin/audit?page=`                                                                              | 🛡                | audit log                                                                                                                              |
 | `GET/POST /api/admin/admins` · `DELETE /api/admin/admins/:id` · `POST …/:id/reset-2fa`                    | 👑               | admin team                                                                                                                             |
 
@@ -515,6 +520,9 @@ contact_messages   (website contact form; read/archived for the admin inbox)
 audit_log          (admin actions; actor kept even if their account is deleted)
 stripe_events      (Stripe event IDs already handled; makes webhooks idempotent)
 sms_messages       (every text sent/skipped; enforces the monthly SMS budget)
+page_views         (site analytics: one row per view of a public page; daily-rotating visitor hash, no IP, no cookie)
+analytics_events   (button clicks, contact sent, accounts created, trials started; first-touch source + country)
+analytics_daily    (day × dimension × value totals; what remains after old page_views are deleted; no personal data)
 ```
 
 Deleting a user **cascades** to their sessions, tokens, recovery codes, subscriptions rows, tasks,
@@ -532,7 +540,7 @@ images rows and updates (image files are removed from disk by the service).
 
 **Migrations:** edit `schema.ts` → `npm run db:generate -w @narua/api` (writes `drizzle/000N_*.sql`)
 → review the SQL → `npm run db:migrate -w @narua/api`. Existing migrations: `0000_contact_messages`,
-`0001_auth`, `0002_billing`, `0003_admin`, `0004_trials`.
+`0001_auth`, `0002_billing`, `0003_admin`, `0004_trials`, … `0012_site_analytics`.
 
 ---
 
@@ -766,6 +774,33 @@ file              createFileSink: narua-YYYY-MM-DD.log (UTC); on the first write
                   and deletes every narua-*.log except today's and yesterday's; stops at 50 MB; never throws
 ```
 
+### 9.12 Site analytics (who visits the public pages)
+
+```
+browser   PageviewTracker (SiteLayout) → lib/analytics.ts: on each public page (/, /about, /pricing, /contact, /terms,
+          /privacy) sends POST /api/analytics/view {viewId, path, referrer + utm_* (first page of a visit only), language,
+          time zone, window width, light/dark} with navigator.sendBeacon; on leaving POST /leave {viewId, seconds visible};
+          a click on a link to /#contact, /contact, /register or /subscribe sends POST /event {cta_click, label}.
+          Nothing is sent for private pages, Do-Not-Track / Global Privacy Control, or the opt-out on the Privacy page.
+server    conversionTracker (app.ts, after session.load) → when POST /api/contact, /api/auth/register or /api/trial/start
+          succeeds → recordEvent(contact_submitted | signup_completed | trial_started).
+          analytics.service: staff (admin/owner session) and DNT/GPC are skipped; visitorHash = HMAC(APP_SECRET, UTC day |
+          IP | user agent) → same person, same day = same hash, never across days; session = same hash within 30 minutes
+          (is_entry = first view); user agent → browser/OS/device (bowser) and crawlers (isbot) are flagged is_bot;
+          IP → country / state / city from the offline DB-IP City Lite file (geoip.ts, maxmind) and then dropped;
+          referrer → channel (Google, LinkedIn, … or host; utm_* win); events copy the first-touch source/country of
+          that visitor-day from page_views (attributionFor).
+store     page_views, analytics_events (raw, kept ANALYTICS_RETENTION_MONTHS = 14); the hourly clean-up (cleanup.ts)
+          rolls older rows into analytics_daily and deletes them.
+admin     GET /api/admin/analytics (requireAdmin) → routes/admin/analytics.tsx: totals vs the previous period, trend
+          chart (TrendChart), top pages (entries/exits), sources, countries/states/cities (cities only with ≥ 5
+          visitors), campaigns, devices/browsers/systems/languages, weekday/hour charts, conversions, live visitors.
+location  GEOIP_DB_PATH (/data/geoip volume in Docker): downloaded at start-up and refreshed monthly by server.ts
+          (production default; `npm run geoip:update -w @narua/api` locally). Missing file → "Unknown", dashboard says so.
+```
+
+---
+
 ## 10. Security model
 
 **Activity log:** secrets are redacted by key name, free text is logged as length only, nothing typed into a field leaves the browser; emails and IPs are logged in full (owner decision) and kept 2 days; files are 0600 and not served; browser events are accepted only where `CLIENT_LOG` is on, rate-limited and size-limited.
@@ -807,6 +842,7 @@ All settings live in `.env` at the repo root (template: `.env.example`), validat
 | ClamAV        | `CLAMAV_HOST` (required in production), `CLAMAV_PORT` (3310)                                                                                                          |
 | Stripe        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_LINK_PRO_MONTHLY/YEARLY`, `STRIPE_LINK_ENTERPRISE_MONTHLY/YEARLY`, `STRIPE_LINK_PRO_MONTHLY_TRIAL/YEARLY_TRIAL` |
 | SMS           | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `SMS_MONTHLY_BUDGET_USD`, `SMS_COST_PER_MESSAGE_USD`                                                 |
+| Analytics     | `GEOIP_DB_PATH`, `GEOIP_AUTO_UPDATE` (default on in production), `ANALYTICS_RETENTION_MONTHS` (14)                                                                    |
 | Admin/uploads | `UPLOAD_DIR`, `MAX_ADMINS`                                                                                                                                            |
 
 Without Stripe keys, billing is simply **disabled** (dashboard says "Paid plans are coming soon").
