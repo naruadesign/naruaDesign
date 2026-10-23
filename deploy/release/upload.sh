@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Step 2 of a manual release. Run on YOUR computer:
 #   npm run release:upload                 # uploads the newest folder in release/
-#   npm run release:upload -- 20261023-1015-abc1234567   # a specific version
+#   npm run release:upload -- naruaDesign-20261023-1015-1.4.0   # a specific version
 #
 # Copies release/<version>/ to the server over SSH into ~/narua-production/releases/<version>/.
 # It does not start anything; the next step is running install.sh on the server.
@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 SERVER="${NARUA_SERVER:-deploy@5.78.220.73}"
 DIR="${NARUA_DIR:-narua-production}"
 
-VERSION="${1:-$(ls -1 release 2>/dev/null | sort | tail -n 1)}"
+VERSION="${1:-$(ls -1t release 2>/dev/null | head -n 1)}"
 [ -n "$VERSION" ] && [ -f "release/$VERSION/SHA256SUMS" ] || { echo "No finished release found. Run: npm run release:build" >&2; exit 1; }
 
 echo "==> Uploading ${VERSION} to ${SERVER}:${DIR}/releases/${VERSION}/"

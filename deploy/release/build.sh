@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Step 1 of a manual release. Run on YOUR computer, from anywhere inside the repo:
-#   npm run release:build
+#   npm run release:build                          # version from package.json
+#   npm run release:build -- 1.4.0                 # semantic version
+#   npm run release:build -- 1.4.0 "login fix"     # semantic version + name
+#
+# The release folder (and the Docker image tag) is naruaDesign-<UTC date>-<UTC time>-<semver>[-<name>],
+# e.g. release/naruaDesign-20261023-1015-1.4.0-login-fix. The git commit is written to the COMMIT file.
 #
 # Runs the checks, builds the API and web Docker images for the server's CPU, and writes one folder
 #   release/<version>/   (git-ignored)
@@ -27,10 +32,18 @@ docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Deskt
 # A release should come from committed code, so you can always find out what is running.
 SHA="$(git rev-parse --short=10 HEAD)"
 if [ -n "$(git status --porcelain)" ]; then
-  echo "WARNING: you have uncommitted changes. They WILL be in this release, but the version will not describe them."
+  echo "WARNING: you have uncommitted changes. They WILL be in this release, but COMMIT will say -dirty."
   SHA="${SHA}-dirty"
 fi
-VERSION="$(date -u +%Y%m%d-%H%M)-${SHA}"
+SEMVER="${1:-$(node -p "require('./package.json').version")}"
+NAME="${2:-}"
+SEMVER="${SEMVER#v}"
+[[ "$SEMVER" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] \
+  || { echo "'$SEMVER' is not a semantic version (MAJOR.MINOR.PATCH, e.g. 1.4.0 or 1.4.0-rc.1)." >&2; exit 1; }
+SLUG="$(printf '%s' "$NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40)"
+# naruaDesign-<UTC date>-<UTC time>-<semver>[-<name>]  e.g. naruaDesign-20261023-1015-1.0.0-login-fix
+VERSION="naruaDesign-$(date -u +%Y%m%d-%H%M)-${SEMVER}${SLUG:+-$SLUG}"
+[ ! -e "release/${VERSION}" ] || { echo "release/${VERSION} already exists. Commit your changes or change the version/name." >&2; exit 1; }
 OUT="release/${VERSION}"
 echo "==> Building release ${VERSION} for ${PLATFORM}"
 
@@ -57,7 +70,8 @@ cp deploy/docker-compose.prod.yml deploy/docker-compose.production.yml deploy/do
    deploy/release/install.sh deploy/release/rollback.sh "$OUT/"
 chmod +x "$OUT/install.sh" "$OUT/rollback.sh" "$OUT/backup.sh"
 echo "$VERSION" > "$OUT/VERSION"
-( cd "$OUT" && shasum -a 256 api.tar.gz web.tar.gz *.yml *.caddy *.sh VERSION > SHA256SUMS )
+echo "$SHA" > "$OUT/COMMIT"
+( cd "$OUT" && shasum -a 256 api.tar.gz web.tar.gz *.yml *.caddy *.sh VERSION COMMIT > SHA256SUMS )
 
 echo
 echo "Release ready: $OUT ($(du -sh "$OUT" | cut -f1))"

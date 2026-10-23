@@ -11,7 +11,7 @@ Written for: the owner, who runs every command by hand. Nothing is deployed by G
                                                        4. check, then done  (./rollback.sh if not)
 ```
 
-**What a release is:** a folder `release/<version>/` (git-ignored) with the API image, the web image, the compose files, the helper scripts and checksums. The version looks like `20261023-1015-abc1234567` (UTC date, time, git commit). The images are built on your Mac for the server's CPU (`linux/amd64`), so the server never compiles anything.
+**What a release is:** a folder `release/<version>/` (git-ignored) with the API image, the web image, the compose files, the helper scripts and checksums. The release name looks like `naruaDesign-20261023-1015-1.4.0-login-fix` (UTC date, UTC time, semantic version, optional name). The images are built on your Mac for the server's CPU (`linux/amd64`), so the server never compiles anything.
 
 | File                                              | Where it runs | What it does                                                  |
 | ------------------------------------------------- | ------------- | ------------------------------------------------------------- |
@@ -116,8 +116,12 @@ Commit your work first (a release should come from committed code), then:
 
 ```bash
 cd ~/Documents/production/naruaDesign
-npm run release:build
+npm run release:build                          # semver from package.json (1.0.0)
+npm run release:build -- 1.4.0                 # semantic version
+npm run release:build -- 1.4.0 "login fix"     # + name  →  naruaDesign-20261023-1015-1.4.0-login-fix
 ```
+
+The folder is `naruaDesign-<UTC date>-<UTC time>-<semver>[-<name>]`. The version must be `MAJOR.MINOR.PATCH` (a leading `v` and a suffix such as `-rc.1` are accepted); without an argument the `version` in the root `package.json` is used. The name becomes a lowercase slug. The git commit (with `-dirty` if you had uncommitted changes) is written to the `COMMIT` file inside. Pick the number by the usual rule: PATCH for fixes, MINOR for new features, MAJOR for breaking changes. The folder name is also the Docker image tag and what `~/narua-production/current` shows.
 
 It runs `npm run check` (lint, types, tests, build), builds both images for the server, and prints `Release ready: release/<version>`. If a check fails nothing is built; fix it and run again. `SKIP_CHECK=1 npm run release:build` skips the checks (only if you just ran them). Look inside to confirm:
 
@@ -243,7 +247,7 @@ Do everything above with `--gate` first and test with Stripe **test** cards ([`M
 
 ```bash
 # Mac
-npm run release:build && npm run release:upload
+npm run release:build -- 1.4.1 "short name" && npm run release:upload
 # server
 ssh deploy@5.78.220.73
 ~/narua-production/backup.sh narua-production ~/backups

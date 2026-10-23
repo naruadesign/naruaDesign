@@ -64,9 +64,9 @@ fi
 echo "$VERSION" > "$BASE/current"
 echo "$GATE" > "$BASE/gate"
 
-# Keep this release and the two before it; remove older folders and their images.
+# Keep the three newest releases (by date); remove older folders and their images.
 cd "$BASE/releases"
-for OLD in $(ls -1 | sort | head -n -3); do
+for OLD in $(ls -1t | tail -n +4); do
   echo "==> Removing old release $OLD"
   docker image rm "narua-api:$OLD" "narua-web:$OLD" >/dev/null 2>&1 || true
   rm -rf "$OLD"
