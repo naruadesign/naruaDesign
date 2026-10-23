@@ -35,8 +35,8 @@ echo "==> Loading images"
 gunzip -c api.tar.gz | docker load
 gunzip -c web.tar.gz | docker load
 
-FILES=(-f docker-compose.prod.yml -f docker-compose.production.yml)
-if [ "$GATE" = true ]; then FILES+=(-f docker-compose.staging.yml); fi
+FILES=(-f "$RELEASE_DIR/docker-compose.prod.yml" -f "$RELEASE_DIR/docker-compose.production.yml")
+if [ "$GATE" = true ]; then FILES+=(-f "$RELEASE_DIR/docker-compose.staging.yml"); fi
 export API_IMAGE="narua-api:${VERSION}" WEB_IMAGE="narua-web:${VERSION}" ENV_FILE
 COMPOSE=(docker compose -p "$PROJECT" --env-file "$ENV_FILE" "${FILES[@]}")
 

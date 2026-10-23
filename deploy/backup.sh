@@ -14,6 +14,13 @@ DEST="${2:-$HOME/backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 
+if ! docker inspect "${PROJECT}-postgres-1" >/dev/null 2>&1; then
+  echo "No container '${PROJECT}-postgres-1': nothing to back up." >&2
+  echo "First release? The stack does not exist yet: skip the backup and run ./install.sh." >&2
+  echo "Otherwise find the project name with: docker ps -a --format '{{.Names}}'  (it is the part before -postgres-1)" >&2
+  exit 1
+fi
+
 mkdir -p "$DEST"
 chmod 700 "$DEST"
 

@@ -147,14 +147,12 @@ scp -r release/<version> deploy@5.78.220.73:narua-production/releases/
 
 ## Part 5: Install (server)
 
-1. **Back up first**, always before a release that has a database migration (see part 6):
+1. **Back up first, except on the very first release.** Before the first install there is no database yet, so `backup.sh` stops with "No container … nothing to back up": that is expected, **skip this step and go to step 2.** From the second release on, always back up before installing, especially when the release has a database migration:
 
    ```bash
    ssh deploy@5.78.220.73
    ~/narua-production/releases/<version>/backup.sh narua-production ~/backups
    ```
-
-   (On the very first release there is nothing to back up yet; skip it.)
 
 2. **Install.** Pre-launch (password in front of the site, Stripe test mode):
 
