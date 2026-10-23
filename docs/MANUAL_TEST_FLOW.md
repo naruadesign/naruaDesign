@@ -207,6 +207,8 @@ npm run dev                  # web http://localhost:5173, api http://localhost:4
 
 ## 12. Production build on your Mac
 
+> This is the owner's **staging**: see [`LOCAL_STAGING.md`](LOCAL_STAGING.md) for the settings (Turnstile, Stripe CLI, local-only Payment Links) and the commands.
+
 ```bash
 cp deploy/local.env.example deploy/local.env   # first time only
 npm run prod:local                              # http://localhost:8080

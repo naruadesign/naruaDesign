@@ -1,3 +1,6 @@
+# Optional extra site blocks (production mounts the www -> bare-domain redirect here). Empty by default.
+import /etc/caddy/extra/*.caddy
+
 # SITE_ADDRESS: naruadesign.com (HTTPS, automatic certificate) or http://localhost locally (published on host port HTTP_PORT).
 {$SITE_ADDRESS} {
 	encode zstd gzip

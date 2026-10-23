@@ -29,6 +29,8 @@ description: Pick up work on Narua Design where the last session left off. Use a
 | Contact / call-request form                               | `contact-form`                                        |
 | Debug log (what happened, who did what)                   | `activity-log`                                        |
 | Site visits, locations, conversions (admin Analytics)     | `site-analytics`                                      |
+| Test on the Mac like production (`prod:local`)            | `local-staging`                                       |
+| Deploy to production, launch, backups, rollback           | `production-launch`                                   |
 
 ## Rules that always apply
 

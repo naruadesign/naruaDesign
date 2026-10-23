@@ -62,7 +62,8 @@ RUN NODE_OPTIONS=--dns-result-order=ipv4first npm run build -w @narua/web
 # Caddy serves the static files and proxies /api to the API container.
 FROM caddy:2-alpine AS web
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
-# Empty by default; staging mounts a password gate here (deploy/docker-compose.staging.yml).
-RUN mkdir -p /etc/caddy/gate
+# Empty by default; staging (and pre-launch production) mounts a password gate in gate/ (deploy/docker-compose.staging.yml)
+# and production mounts the www redirect in extra/ (deploy/docker-compose.production.yml).
+RUN mkdir -p /etc/caddy/gate /etc/caddy/extra
 COPY --from=web-build /app/apps/web/build/csp.caddy /etc/caddy/csp.caddy
 COPY --from=web-build /app/apps/web/build/client /srv

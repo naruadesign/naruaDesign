@@ -1,0 +1,5 @@
+# Production only: www.naruadesign.com sends visitors to naruadesign.com (so statistics and search ranking
+# are not split). Needs a DNS record for "www". Imported by deploy/Caddyfile.
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

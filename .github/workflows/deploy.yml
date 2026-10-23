@@ -57,8 +57,13 @@ jobs:
       # The Turnstile site key is public and baked into the web build, so it differs per
       # environment: the web image is built inside each deploy job instead.
 
+  # Staging is only deployed while the repository variable DEPLOY_STAGING is "true". With one server,
+  # staging and production cannot run side by side (both need ports 80/443): production is then the
+  # only environment on the server (behind the password gate until launch, PRODUCTION_GATE=true),
+  # and "staging" is `npm run prod:local` on a developer's computer (docs/LOCAL_STAGING.md).
   deploy-staging:
     name: Deploy staging
+    if: ${{ vars.DEPLOY_STAGING == 'true' }}
     needs: images
     uses: ./.github/workflows/deploy-env.yml
     with:
@@ -70,8 +75,9 @@ jobs:
   deploy-production:
     name: Deploy production
     # Off until the repository variable DEPLOY_PRODUCTION is set to "true" (Settings -> Variables).
-    if: ${{ vars.DEPLOY_PRODUCTION == 'true' }}
-    needs: deploy-staging
+    # Runs after staging when staging is on, and on its own when staging is off.
+    if: ${{ !cancelled() && vars.DEPLOY_PRODUCTION == 'true' && needs.images.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-staging.result) }}
+    needs: [images, deploy-staging]
     uses: ./.github/workflows/deploy-env.yml
     with:
       environment: production

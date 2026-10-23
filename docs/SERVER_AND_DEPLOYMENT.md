@@ -1,5 +1,7 @@
 # Server and deployment: how it is set up, end to end
 
+> **Environments (2026-10-20):** one server, running **production** (behind a password until launch). Runbook: [`PRODUCTION.md`](PRODUCTION.md); staging on the Mac: [`LOCAL_STAGING.md`](LOCAL_STAGING.md). The details below were written while the server ran staging (`staging.naruadesign.com`, project `narua-staging`, `~/narua-staging`); production is identical with `naruadesign.com`, project `narua-production`, `~/narua-production`. Extra files for production: `deploy/docker-compose.production.yml` (`www` redirect) and, while `PRODUCTION_GATE=true`, the password gate; `deploy/backup.sh` backs up the database and uploads.
+>
 > Written for the owner and any developer who takes over the servers. Describes **staging** (`https://staging.naruadesign.com`), which is live. Production uses the same images and the same steps with its own server, settings and domain (not set up yet).
 > The click-by-click set-up of a new server is in [`STAGING.md`](STAGING.md). Architecture of the app itself: [`ARCHITECTURE.md`](ARCHITECTURE.md). No secrets are written in this file; they live in `prod.env` on the server and in GitHub.
 

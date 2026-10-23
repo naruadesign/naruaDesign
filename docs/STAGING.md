@@ -1,5 +1,7 @@
 # Staging: step-by-step
 
+> **Update 2026-10-20:** the project has **one server**, which now runs production behind a password until launch, and staging is `npm run prod:local` on the Mac. The current procedure is in [`PRODUCTION.md`](PRODUCTION.md) and [`LOCAL_STAGING.md`](LOCAL_STAGING.md). This guide still describes how the server was prepared (Parts A to C) and how to set up a **second** server for a real staging environment (`DEPLOY_STAGING=true`).
+
 Goal: `https://staging.naruadesign.com` runs the same Docker images as production, with Stripe test mode, real email (Resend) and a password in front of it.
 
 **Server (decided 2026-10-16):** Hetzner, Ubuntu 24.04, x86_64, IP `5.78.220.73`, **rebuilt clean** (nothing else runs on it) and to be **resized to 4 GB RAM or more** first (ClamAV needs 1.5-2 GB; snapshot before, do not tick "upgrade disk"). Narua's own Caddy owns ports 80/443 on this server. Staging is protected by a password (basic auth, `deploy/staging-gate.caddy`); only `/api/billing/webhook` is open for Stripe, and every page sends `noindex`.

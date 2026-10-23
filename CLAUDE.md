@@ -15,7 +15,7 @@ Read this file before making changes.
 - **apps/api** — Node 22 + Express 5 + TypeScript (bundled with esbuild)
 - **packages/shared** — zod schemas and helpers used by BOTH web and api
 - **Database** — PostgreSQL (Docker), accessed with Drizzle ORM. Schema: `apps/api/src/db/schema.ts`, migrations: `apps/api/drizzle/`
-- **Hosting** — Hetzner server, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`; how the server and the deployment work end to end (files, images, endpoints, CI): `docs/SERVER_AND_DEPLOYMENT.md`
+- **Hosting** — **one** Hetzner server running **production only**, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Until launch production runs behind a password with Stripe in test mode (`PRODUCTION_GATE`); **staging is the Mac** (`npm run prod:local`, `docs/LOCAL_STAGING.md`); the runbook is `docs/PRODUCTION.md`. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`; how the server and the deployment work end to end (files, images, endpoints, CI): `docs/SERVER_AND_DEPLOYMENT.md`
 
 Node 22 is required: `export PATH="/opt/homebrew/opt/node@22/bin:$PATH"`
 
@@ -198,6 +198,8 @@ Project skills (workflows) in `.claude/skills/`:
 - `admin-task-workspace` — the admin's three-tab task page, update attachments, status form, unread chat badge
 - `client-workspace-and-chat` — dashboard two-column workspace, tabs, search/sort, one-open-task rule, task chat
 - `site-analytics` — admin Analytics page, page-view tracking, privacy rules, location database, retention
+- `local-staging` — test on the Mac with the production Docker stack (`prod:local`), Stripe CLI webhooks
+- `production-launch` — deploy to the one server, pre-launch gate, launch day, backups/restore, rollback
 
 Project agents in `.claude/agents/`:
 

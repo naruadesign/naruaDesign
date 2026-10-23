@@ -1,0 +1,7 @@
+# Production add-on, used together with docker-compose.prod.yml (the deploy adds it for production):
+#   docker compose -f docker-compose.prod.yml -f docker-compose.production.yml ...
+# Redirects www.<domain> to <domain>.
+services:
+  web:
+    volumes:
+      - ./www-redirect.caddy:/etc/caddy/extra/www.caddy:ro
