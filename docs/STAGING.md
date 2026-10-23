@@ -1,5 +1,7 @@
 # Staging: step-by-step
 
+> **Update 2026-10-23: deployment is manual.** The GitHub deploy workflows, the container registry (ghcr.io) and the deploy keys were removed. Releases are built on the Mac and copied to the server by hand; the one current procedure is [`Production_Release.md`](Production_Release.md). Anything below about GitHub Actions, `DEPLOY_*` variables, `PRODUCTION_GATE` or `ghcr.io` images is historical.
+
 > **Update 2026-10-20:** the project has **one server**, which now runs production behind a password until launch, and staging is `npm run prod:local` on the Mac. The current procedure is in [`PRODUCTION.md`](PRODUCTION.md) and [`LOCAL_STAGING.md`](LOCAL_STAGING.md). This guide still describes how the server was prepared (Parts A to C) and how to set up a **second** server for a real staging environment (`DEPLOY_STAGING=true`).
 
 Goal: `https://staging.naruadesign.com` runs the same Docker images as production, with Stripe test mode, real email (Resend) and a password in front of it.

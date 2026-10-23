@@ -26,6 +26,8 @@
     "services:down": "docker compose -f docker-compose.dev.yml down",
     "test:e2e": "playwright test",
     "prod:local": "ENV_FILE=local.env docker compose --env-file deploy/local.env -f deploy/docker-compose.prod.yml up -d --build",
+    "release:build": "bash deploy/release/build.sh",
+    "release:upload": "bash deploy/release/upload.sh",
     "prod:local:down": "ENV_FILE=local.env docker compose --env-file deploy/local.env -f deploy/docker-compose.prod.yml down"
   },
   "devDependencies": {

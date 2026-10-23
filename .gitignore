@@ -165,3 +165,6 @@ apps/api/data/
 
 # Real deploy settings (copies of deploy/*.env.example)
 deploy/*.env
+
+# Manual release bundles (npm run release:build)
+/release/

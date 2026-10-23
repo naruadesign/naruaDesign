@@ -3,6 +3,8 @@ name: production-launch
 description: Deploy to production on the single Hetzner server, run the pre-launch (password-protected, Stripe test mode) phase, launch publicly, back up, restore and roll back. Use when the owner asks how or when to deploy to production, to go live, to take a backup, or to switch the gate or the Stripe keys.
 ---
 
+**2026-10-23: deployment is MANUAL.** There are no GitHub deploy workflows, registry or deploy keys any more; the switches below (`DEPLOY_PRODUCTION`, `PRODUCTION_GATE`) no longer exist. The procedure is `docs/Production_Release.md`: `npm run release:build` (Mac) → `npm run release:upload` → on the server `./install.sh --gate|--no-gate` (gate = password, chosen explicitly) → `./rollback.sh`. Scripts: `deploy/release/{build,upload,install,rollback}.sh`. Keep that doc in step with the scripts.
+
 # Production (one server)
 
 Owner decisions (2026-10-20; do not re-ask): one Hetzner server = **production only**; until launch it runs **behind the password gate with Stripe in test mode** (the pre-launch phase doubles as staging on the real server); day-to-day testing on the Mac (`local-staging`). Full runbook: `docs/PRODUCTION.md`; server and pipeline reference: `docs/SERVER_AND_DEPLOYMENT.md`.

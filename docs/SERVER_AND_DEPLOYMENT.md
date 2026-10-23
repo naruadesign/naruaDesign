@@ -1,5 +1,7 @@
 # Server and deployment: how it is set up, end to end
 
+> **Update 2026-10-23: deployment is manual.** The GitHub deploy workflows, the container registry (ghcr.io) and the deploy keys were removed. Releases are built on the Mac and copied to the server by hand; the one current procedure is [`Production_Release.md`](Production_Release.md). Anything below about GitHub Actions, `DEPLOY_*` variables, `PRODUCTION_GATE` or `ghcr.io` images is historical.
+
 > **Environments (2026-10-20):** one server, running **production** (behind a password until launch). Runbook: [`PRODUCTION.md`](PRODUCTION.md); staging on the Mac: [`LOCAL_STAGING.md`](LOCAL_STAGING.md). The details below were written while the server ran staging (`staging.naruadesign.com`, project `narua-staging`, `~/narua-staging`); production is identical with `naruadesign.com`, project `narua-production`, `~/narua-production`. Extra files for production: `deploy/docker-compose.production.yml` (`www` redirect) and, while `PRODUCTION_GATE=true`, the password gate; `deploy/backup.sh` backs up the database and uploads.
 >
 > Written for the owner and any developer who takes over the servers. Describes **staging** (`https://staging.naruadesign.com`), which is live. Production uses the same images and the same steps with its own server, settings and domain (not set up yet).

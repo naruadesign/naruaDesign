@@ -15,7 +15,7 @@ Read this file before making changes.
 - **apps/api** — Node 22 + Express 5 + TypeScript (bundled with esbuild)
 - **packages/shared** — zod schemas and helpers used by BOTH web and api
 - **Database** — PostgreSQL (Docker), accessed with Drizzle ORM. Schema: `apps/api/src/db/schema.ts`, migrations: `apps/api/drizzle/`
-- **Hosting** — **one** Hetzner server running **production only**, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Until launch production runs behind a password with Stripe in test mode (`PRODUCTION_GATE`); **staging is the Mac** (`npm run prod:local`, `docs/LOCAL_STAGING.md`); the runbook is `docs/PRODUCTION.md`. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`; how the server and the deployment work end to end (files, images, endpoints, CI): `docs/SERVER_AND_DEPLOYMENT.md`
+- **Hosting** — **one** Hetzner server running **production only**, Docker Compose, Caddy (HTTPS) on `naruadesign.com`; `/api/*` goes to the API, everything else is static files. Until launch production runs behind a password with Stripe in test mode (`PRODUCTION_GATE`); **staging is the Mac** (`npm run prod:local`, `docs/LOCAL_STAGING.md`); **deployment is manual** (no GitHub deploy, no registry): `npm run release:build` on the Mac, `npm run release:upload`, then `./install.sh --gate|--no-gate` on the server; step-by-step in `docs/Production_Release.md`. Staging adds a password gate (`deploy/docker-compose.staging.yml`, `deploy/staging-gate.caddy`); step-by-step in `docs/STAGING.md`; how the server and the deployment work end to end (files, images, endpoints, CI): `docs/SERVER_AND_DEPLOYMENT.md`
 
 Node 22 is required: `export PATH="/opt/homebrew/opt/node@22/bin:$PATH"`
 
@@ -35,6 +35,8 @@ npm run analytics:seed -w @narua/api -- --clear 60   # fill the DEV database wit
 npm run geoip:update -w @narua/api   # download the visitor-location database (DB-IP City Lite, ~100 MB) for local use
 npm run prod:local    # exact production Docker stack on http://localhost:8080 (first: cp deploy/local.env.example deploy/local.env)
 npm run prod:local:down
+npm run release:build   # manual release: checks + production images + release/<version>/ (docs/Production_Release.md)
+npm run release:upload  # copy the newest release/ folder to the server over SSH
 npm run format        # Prettier
 ```
 
@@ -54,6 +56,7 @@ npm run format        # Prettier
 | Global reset / element defaults                            | `apps/web/app/styles/base.css`                                                             |
 | A component's look                                         | its own `ComponentName.module.css`                                                         |
 | URLs / pages                                               | `apps/web/app/routes.ts` (+ `prerender` list in `react-router.config.ts` for public pages) |
+| Release scripts (build, install, rollback)                 | `deploy/release/*.sh`, `deploy/release.env.example`                                        |
 | API env vars                                               | `apps/api/src/config/env.ts` + `.env.example`                                              |
 
 ## Conventions
@@ -199,7 +202,7 @@ Project skills (workflows) in `.claude/skills/`:
 - `client-workspace-and-chat` — dashboard two-column workspace, tabs, search/sort, one-open-task rule, task chat
 - `site-analytics` — admin Analytics page, page-view tracking, privacy rules, location database, retention
 - `local-staging` — test on the Mac with the production Docker stack (`prod:local`), Stripe CLI webhooks
-- `production-launch` — deploy to the one server, pre-launch gate, launch day, backups/restore, rollback
+- `production-launch` — manual release to the one server (`docs/Production_Release.md`), pre-launch gate, launch day, backups/restore, rollback
 
 Project agents in `.claude/agents/`:
 

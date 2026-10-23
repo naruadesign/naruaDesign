@@ -1,5 +1,7 @@
 # Production runbook (one server)
 
+> **Update 2026-10-23: deployment is manual.** The GitHub deploy workflows, the container registry (ghcr.io) and the deploy keys were removed. Releases are built on the Mac and copied to the server by hand; the one current procedure is [`Production_Release.md`](Production_Release.md). Anything below about GitHub Actions, `DEPLOY_*` variables, `PRODUCTION_GATE` or `ghcr.io` images is historical.
+
 > Decision (2026-10-20): there is **one Hetzner server**. It runs **production only**. Until launch it is locked behind a password (the same gate staging used), with Stripe in **test mode**: that is the "staging on the real server" phase. Day-to-day testing happens on your Mac ([`LOCAL_STAGING.md`](LOCAL_STAGING.md)). How the server is built and how the pipeline works: [`SERVER_AND_DEPLOYMENT.md`](SERVER_AND_DEPLOYMENT.md); how it was first prepared: [`STAGING.md`](STAGING.md) Parts A to C.
 
 ## The switches (GitHub → repository → Settings → Secrets and variables → Actions → Variables)
