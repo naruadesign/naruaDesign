@@ -1,11 +1,11 @@
-import { TASK_PRIORITY_LABELS, TASK_TYPE_LABELS, type TaskDetail } from '@narua/shared'
-import { AttachmentList } from '~/components/ui/AttachmentList/AttachmentList'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { ImageGallery } from '~/components/ui/ImageGallery/ImageGallery'
-import { RichContent } from '~/components/ui/RichContent/RichContent'
-import styles from './TaskPanel.module.css'
+import { TASK_PRIORITY_LABELS, TASK_TYPE_LABELS, type TaskDetail } from '@narua/shared';
+import { AttachmentList } from '~/components/ui/AttachmentList/AttachmentList';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { ImageGallery } from '~/components/ui/ImageGallery/ImageGallery';
+import { RichContent } from '~/components/ui/RichContent/RichContent';
+import styles from './TaskPanel.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 
 /**
  * What the client posted. Default: read-only fields (client view). `readable`: plain titled
@@ -15,10 +15,10 @@ export function TaskRequirement({
   task,
   variant = 'fields',
 }: {
-  task: TaskDetail
-  variant?: 'fields' | 'readable'
+  task: TaskDetail;
+  variant?: 'fields' | 'readable';
 }) {
-  if (variant === 'readable') return <ReadableRequirement task={task} />
+  if (variant === 'readable') return <ReadableRequirement task={task} />;
   return (
     <div className={styles.fields}>
       <FormField label="Project Name" name="title" value={task.title} readOnly />
@@ -68,7 +68,7 @@ export function TaskRequirement({
       )}
       <p className={styles.muted}>Posted on {dateFormat.format(new Date(task.createdAt))}</p>
     </div>
-  )
+  );
 }
 
 function ReadableRequirement({ task }: { task: TaskDetail }) {
@@ -117,5 +117,5 @@ function ReadableRequirement({ task }: { task: TaskDetail }) {
         </section>
       )}
     </div>
-  )
+  );
 }

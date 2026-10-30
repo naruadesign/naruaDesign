@@ -1,22 +1,22 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import styles from './Tabs.module.css'
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import styles from './Tabs.module.css';
 
 interface TabsProps {
   /** Describes the group for screen readers, e.g. "Task details". */
-  label: string
+  label: string;
   /** `badge` shows a small red count on the tab (e.g. new messages). */
-  tabs: { id: string; label: string; badge?: number; content: ReactNode }[]
-  active: string
-  onChange: (id: string) => void
+  tabs: { id: string; label: string; badge?: number; content: ReactNode }[];
+  active: string;
+  onChange: (id: string) => void;
 }
 
 /** Accessible tabs: a tab list (arrow keys, Home, End) and the panel of the active tab. */
 export function Tabs({ label, tabs, active, onChange }: TabsProps) {
-  const base = useId()
-  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const base = useId();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKeyDown(event: KeyboardEvent, index: number) {
-    const last = tabs.length - 1
+    const last = tabs.length - 1;
     const target =
       event.key === 'ArrowRight'
         ? (index + 1) % tabs.length
@@ -26,14 +26,14 @@ export function Tabs({ label, tabs, active, onChange }: TabsProps) {
             ? 0
             : event.key === 'End'
               ? last
-              : null
-    if (target === null) return
-    event.preventDefault()
-    onChange(tabs[target]!.id)
-    buttons.current[target]?.focus()
+              : null;
+    if (target === null) return;
+    event.preventDefault();
+    onChange(tabs[target]!.id);
+    buttons.current[target]?.focus();
   }
 
-  const current = tabs.find((tab) => tab.id === active) ?? tabs[0]!
+  const current = tabs.find((tab) => tab.id === active) ?? tabs[0]!;
   return (
     <div>
       <div role="tablist" aria-label={label} className={styles.list}>
@@ -41,7 +41,7 @@ export function Tabs({ label, tabs, active, onChange }: TabsProps) {
           <button
             key={tab.id}
             ref={(el) => {
-              buttons.current[index] = el
+              buttons.current[index] = el;
             }}
             type="button"
             role="tab"
@@ -71,5 +71,5 @@ export function Tabs({ label, tabs, active, onChange }: TabsProps) {
         {current.content}
       </div>
     </div>
-  )
+  );
 }

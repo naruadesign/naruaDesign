@@ -1,21 +1,21 @@
-import type { CSSProperties } from 'react'
-import { Container } from '~/components/ui/Container/Container'
-import { Icon, type IconName } from '~/components/ui/Icon/Icon'
-import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading'
-import styles from './HowItWorks.module.css'
+import type { CSSProperties } from 'react';
+import { Container } from '~/components/ui/Container/Container';
+import { Icon, type IconName } from '~/components/ui/Icon/Icon';
+import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading';
+import styles from './HowItWorks.module.css';
 
 interface Step {
-  number: string
-  color: string
-  title: string
-  description: string
-  icon: IconName
+  number: string;
+  color: string;
+  title: string;
+  description: string;
+  icon: IconName;
 }
 
 interface HowItWorksProps {
-  heading: string
-  subheading: string
-  steps: readonly Step[]
+  heading: string;
+  subheading: string;
+  steps: readonly Step[];
 }
 
 export function HowItWorks({ heading, subheading, steps }: HowItWorksProps) {
@@ -42,5 +42,5 @@ export function HowItWorks({ heading, subheading, steps }: HowItWorksProps) {
         </div>
       </Container>
     </section>
-  )
+  );
 }

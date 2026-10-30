@@ -167,6 +167,8 @@ npm run dev                  # web http://localhost:5173, api http://localhost:4
 
 ## 10c. Client workspace and task chat
 
+- [ ] **Live chat (WebSocket):** with the client's Chat tab open in one browser and the admin's Chat tab in another, type in one: the other shows "… is typing" within a second or two; send: the message appears on the other side immediately (not after 5 s). With the admin on another tab, the red count badge appears at once when the client sends. Stop the API for a minute and restart it: the chat keeps working (polling) and reconnects by itself.
+
 - [ ] The dashboard (client with a plan or trial) has two columns: **Your tasks** on the left (Add Task, search, sort, the list) and the selected task on the right. On a phone the list is above the task.
 - [ ] Each row in the list shows the task's **Summary on a single line** ending in … when it is too long (not the project name; hover shows the project name), with the priority and status badges below.
 - [ ] Click a task in the list: the right side switches to it. The three tabs are **Details**, **Narua Response**, **Chat**; the panel **opens on Narua Response** for every task you select (arrow keys move between tabs).

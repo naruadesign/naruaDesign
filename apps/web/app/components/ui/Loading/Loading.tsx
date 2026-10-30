@@ -1,4 +1,4 @@
-import styles from './Loading.module.css'
+import styles from './Loading.module.css';
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
@@ -6,5 +6,5 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
       <span className={styles.spinner} aria-hidden="true" />
       <span>{label}</span>
     </div>
-  )
+  );
 }

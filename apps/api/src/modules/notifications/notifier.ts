@@ -1,13 +1,13 @@
-import type { Env } from '../../config/env'
-import type { Logger } from '../../logger'
-import type { Mailer, MailMessage } from '../../lib/mailer'
-import type { SmsService } from '../sms/sms.service'
+import type { Env } from '../../config/env';
+import type { Logger } from '../../logger';
+import type { Mailer, MailMessage } from '../../lib/mailer';
+import type { SmsService } from '../sms/sms.service';
 
 interface NotifierDeps {
-  env: Env
-  logger: Logger
-  mailer: Mailer
-  sms: SmsService
+  env: Env;
+  logger: Logger;
+  mailer: Mailer;
+  sms: SmsService;
 }
 
 /**
@@ -17,9 +17,9 @@ interface NotifierDeps {
 export function createNotifier({ env, logger, mailer, sms }: NotifierDeps) {
   async function email(message: MailMessage) {
     try {
-      await mailer.send(message)
+      await mailer.send(message);
     } catch (err) {
-      logger.error({ err, subject: message.subject }, 'Notification email failed')
+      logger.error({ err, subject: message.subject }, 'Notification email failed');
     }
   }
 
@@ -32,16 +32,16 @@ export function createNotifier({ env, logger, mailer, sms }: NotifierDeps) {
       message: Omit<MailMessage, 'to'>,
       text?: { body: string; purpose: string },
     ) {
-      await email({ ...message, to: to.email })
-      if (text && to.phoneE164) await sms.send(to.phoneE164, text.body, text.purpose)
+      await email({ ...message, to: to.email });
+      if (text && to.phoneE164) await sms.send(to.phoneE164, text.body, text.purpose);
     },
 
     /** Email (and optionally a text) to the business owner. */
     async owner(message: Omit<MailMessage, 'to'>, text?: { body: string; purpose: string }) {
-      await email({ ...message, to: env.OWNER_EMAIL })
-      if (text && env.OWNER_PHONE) await sms.send(env.OWNER_PHONE, text.body, text.purpose)
+      await email({ ...message, to: env.OWNER_EMAIL });
+      if (text && env.OWNER_PHONE) await sms.send(env.OWNER_PHONE, text.body, text.purpose);
     },
-  }
+  };
 }
 
-export type Notifier = ReturnType<typeof createNotifier>
+export type Notifier = ReturnType<typeof createNotifier>;

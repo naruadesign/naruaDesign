@@ -1,8 +1,8 @@
-import { Link } from 'react-router'
-import { Container } from '~/components/ui/Container/Container'
-import { footerLinks } from '~/content/navigation'
-import { site } from '~/content/site'
-import styles from './Footer.module.css'
+import { Link } from 'react-router';
+import { Container } from '~/components/ui/Container/Container';
+import { footerLinks } from '~/content/navigation';
+import { site } from '~/content/site';
+import styles from './Footer.module.css';
 
 export function Footer() {
   return (
@@ -25,5 +25,5 @@ export function Footer() {
         </div>
       </Container>
     </footer>
-  )
+  );
 }

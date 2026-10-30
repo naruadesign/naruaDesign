@@ -1,18 +1,18 @@
-import { Link } from 'react-router'
-import { AuthCard } from '~/components/auth/AuthCard/AuthCard'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { ButtonLink } from '~/components/ui/Button/Button'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import styles from './auth-pages.module.css'
-import { useLinkAction } from '~/lib/useLinkToken'
+import { Link } from 'react-router';
+import { AuthCard } from '~/components/auth/AuthCard/AuthCard';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { ButtonLink } from '~/components/ui/Button/Button';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import styles from './auth-pages.module.css';
+import { useLinkAction } from '~/lib/useLinkToken';
 
-export const meta = () => pageMeta('Activate your account')
+export const meta = () => pageMeta('Activate your account');
 
 export default function VerifyEmail() {
-  const state = useLinkAction('/auth/verify-email')
+  const state = useLinkAction('/auth/verify-email');
 
-  if (state.status === 'working') return <Loading label="Activating your account…" />
+  if (state.status === 'working') return <Loading label="Activating your account…" />;
 
   if (state.status === 'done') {
     return (
@@ -21,7 +21,7 @@ export default function VerifyEmail() {
           Sign in
         </ButtonLink>
       </AuthCard>
-    )
+    );
   }
 
   return (
@@ -32,5 +32,5 @@ export default function VerifyEmail() {
         email”.
       </p>
     </AuthCard>
-  )
+  );
 }

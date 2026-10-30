@@ -1,17 +1,17 @@
-import type { PublicTaskImage } from '@narua/shared'
-import styles from './ImageGallery.module.css'
+import type { PublicTaskImage } from '@narua/shared';
+import styles from './ImageGallery.module.css';
 
 interface ImageGalleryProps {
-  images: PublicTaskImage[]
+  images: PublicTaskImage[];
   /** When given, each image gets a remove button. */
-  onRemove?: (image: PublicTaskImage) => void
+  onRemove?: (image: PublicTaskImage) => void;
   /** Shows a Download link under each picture (it also opens full-size when clicked). */
-  downloadable?: boolean
+  downloadable?: boolean;
 }
 
 /** Thumbnail grid; clicking opens the full-size image in a new tab. */
 export function ImageGallery({ images, onRemove, downloadable }: ImageGalleryProps) {
-  if (!images.length) return null
+  if (!images.length) return null;
   return (
     <ul className={styles.grid}>
       {images.map((img) => (
@@ -55,5 +55,5 @@ export function ImageGallery({ images, onRemove, downloadable }: ImageGalleryPro
         </li>
       ))}
     </ul>
-  )
+  );
 }

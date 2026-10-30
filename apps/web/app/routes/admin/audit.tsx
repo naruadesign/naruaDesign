@@ -1,25 +1,25 @@
-import type { AuditEntry, Paginated } from '@narua/shared'
-import { useState } from 'react'
-import styles from '~/components/admin/admin.module.css'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { Pagination } from '~/components/ui/Pagination/Pagination'
-import { pageMeta } from '~/content/site'
-import { useApiData } from '~/lib/useApiData'
+import type { AuditEntry, Paginated } from '@narua/shared';
+import { useState } from 'react';
+import styles from '~/components/admin/admin.module.css';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { Pagination } from '~/components/ui/Pagination/Pagination';
+import { pageMeta } from '~/content/site';
+import { useApiData } from '~/lib/useApiData';
 
-export const meta = () => pageMeta('Audit log · Admin')
+export const meta = () => pageMeta('Audit log · Admin');
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
 /** "task.update" -> "Task update" */
 const describe = (action: string) => {
-  const text = action.replace(/[._]/g, ' ')
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
+  const text = action.replace(/[._]/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 export default function AdminAudit() {
-  const [page, setPage] = useState(1)
-  const { data, error } = useApiData<Paginated<AuditEntry>>(`/admin/audit?page=${page}`)
+  const [page, setPage] = useState(1);
+  const { data, error } = useApiData<Paginated<AuditEntry>>(`/admin/audit?page=${page}`);
 
   return (
     <>
@@ -70,5 +70,5 @@ export default function AdminAudit() {
         />
       )}
     </>
-  )
+  );
 }

@@ -6,7 +6,7 @@ export const hero = {
   ctaPrimaryHref: '/#contact',
   ctaSecondary: 'See how it works',
   ctaSecondaryHref: '/#features',
-}
+};
 
 export const features = {
   heading: 'Celebrating Your Vision With Artistic Experience',
@@ -28,7 +28,7 @@ export const features = {
       description: 'Getting started is simple. We guide you through setup from day one.',
     },
   ],
-}
+};
 
 export const howItWorks = {
   heading: 'How It Works',
@@ -58,9 +58,9 @@ export const howItWorks = {
       icon: 'check',
     },
   ],
-} as const
+} as const;
 
 export const contactIntro = {
   heading: 'Get in Touch',
   text: "Have a question or want to learn more? We'd love to hear from you.",
-}
+};

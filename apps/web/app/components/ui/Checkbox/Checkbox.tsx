@@ -1,14 +1,14 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
-import styles from './Checkbox.module.css'
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import styles from './Checkbox.module.css';
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  name: string
-  children: ReactNode
-  error?: string
+  name: string;
+  children: ReactNode;
+  error?: string;
 }
 
 export function Checkbox({ children, error, className = '', ...rest }: CheckboxProps) {
-  const id = useId()
+  const id = useId();
   return (
     <div className={className}>
       <label htmlFor={id} className={styles.label}>
@@ -28,5 +28,5 @@ export function Checkbox({ children, error, className = '', ...rest }: CheckboxP
         </p>
       )}
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig } from '@playwright/test';
 
 /**
  * Browser tests that click through the real app (web + API + Postgres + Mailpit).
@@ -27,4 +27,4 @@ export default defineConfig({
       reuseExistingServer: true,
     },
   ],
-})
+});

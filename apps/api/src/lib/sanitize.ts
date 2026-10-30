@@ -1,4 +1,4 @@
-import sanitizeHtml from 'sanitize-html'
+import sanitizeHtml from 'sanitize-html';
 
 /**
  * Cleans rich text from the editor before it's stored. Anything not on this list (scripts,
@@ -51,5 +51,5 @@ export function sanitizeRichText(html: string): string {
         rel: 'noopener noreferrer nofollow',
       }),
     },
-  })
+  });
 }

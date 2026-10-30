@@ -386,7 +386,7 @@ createApp({
   smsProvider, // Twilio, or null (texts are logged instead)
   imageStore, // disk storage for task images
   repositories: { contact, users, sessions, tokens, billing, sms, recovery, admin, tasks },
-})
+});
 ```
 
 ### 6.3 Modules (features): what calls what
@@ -712,7 +712,9 @@ dashboard.tsx → useBillingSummary() → hasAccess? → <TaskWorkspace> → GET
    right: <TaskPanel> → GET /api/projects/:id   (task.userId must equal user.id, else 404)
       tab Details        read-only fields, contentHtml (sanitized), attachments, images
       tab Narua Response status/progress/due + public updates (internal notes never sent)
-      tab Chat           GET /api/projects/:id/messages every 5 s (?after=<last time>), POST to send
+      tab Chat           GET /api/projects/:id/messages (?after=<last time>) on open, when the WebSocket says
+                         'task-message' and every 5 s as fallback (60 s while the socket is up); POST to send;
+                         WebSocket /api/ws: subscribe {taskId} -> 'task-message' / 'typing' signals (modules/realtime)
 POST /api/projects → 409 if the client has any task that is not Done (one task at a time)
 POST /api/projects/:id/close → status Done, progress 100, completed_at, audit, email owner + admins
 Chat post (client or team): task must not be Done → saved → email to the other side if none sent
@@ -750,7 +752,7 @@ tabs (AdminTaskView): opens on "Client Task"
                           → task_updates row → commitAttachments(update_id) → not internal? email the client
                      TaskStatusFields → PATCH /api/admin/tasks/:id/status {status, progress, dueDate}
                           → completed_at set when Done → "Done: …" email
-  Chat with client  TaskChat; badge = chatUnread (poll GET …/messages/unread every 5 s while another tab is open);
+  Chat with client  TaskChat; badge = chatUnread (GET …/messages/unread when the WebSocket signals a message (poll 5 s as fallback) while another tab is open);
                     opening the tab → POST …/messages/seen (tasks.chat_team_seen_at)
 Client side: updates + their attachments appear under "Narua Response"; attachments of INTERNAL notes are
 refused to clients (findImage/findFile join the update's `internal` flag).
@@ -931,3 +933,7 @@ Write it next to the feature (`*.emails.ts`) with `renderEmail()`; send via `not
 | **Idempotent**    | Handling the same event twice has the same effect as once                      |
 | **CSRF**          | A malicious site making your browser send requests to ours                     |
 | **Sanitize**      | Removing dangerous HTML (scripts, event handlers) from user content            |
+
+### WebSocket (live chat and typing)
+
+`GET /api/ws` (upgrade) handled in `apps/api/src/modules/realtime/realtime.ts`, not by Express routers. Handshake: `Origin` must equal `APP_URL`'s origin, the session cookie must be a fully signed-in session (`session.authenticate`). Messages (JSON, max 1 KB): browser -> `subscribe|unsubscribe|typing {taskId}`; server -> `ready`, `subscribed`, `task-message {taskId}`, `typing {taskId, side}`, `error`. A task's room accepts its owning client and any admin (`tasks.chatSideFor`); typing goes to the other side only (max 1 per second per task). Limits: 5 sockets per user, 10 tasks per socket, 40 messages per 10 s, ping every 30 s, session re-check every 5 min. The web side is `apps/web/app/lib/realtime.ts`; polling remains the fallback.

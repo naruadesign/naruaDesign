@@ -5,24 +5,24 @@ import {
   type PublicTaskUpdate,
   type TaskDetail,
   type TaskLink,
-} from '@narua/shared'
-import { useState, type SubmitEvent } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Checkbox } from '~/components/ui/Checkbox/Checkbox'
-import { FileDropzone } from '~/components/ui/FileDropzone/FileDropzone'
-import { FileList } from '~/components/ui/FileList/FileList'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { TaskStatusFields, type TaskStatusValue } from './TaskStatusForm'
-import { Timeline } from '~/components/projects/Timeline'
-import { api, ApiError, uploadFiles } from '~/lib/api'
-import { ATTACHMENT_ACCEPT, MAX_ATTACHMENT_MB, pickFiles } from '~/lib/attachmentPicker'
-import styles from './UpdatesPanel.module.css'
+} from '@narua/shared';
+import { useState, type SubmitEvent } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Checkbox } from '~/components/ui/Checkbox/Checkbox';
+import { FileDropzone } from '~/components/ui/FileDropzone/FileDropzone';
+import { FileList } from '~/components/ui/FileList/FileList';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { TaskStatusFields, type TaskStatusValue } from './TaskStatusForm';
+import { Timeline } from '~/components/projects/Timeline';
+import { api, ApiError, uploadFiles } from '~/lib/api';
+import { ATTACHMENT_ACCEPT, MAX_ATTACHMENT_MB, pickFiles } from '~/lib/attachmentPicker';
+import styles from './UpdatesPanel.module.css';
 
 interface UpdatesPanelProps {
-  task: TaskDetail
-  updates: PublicTaskUpdate[]
-  onPosted: () => void
+  task: TaskDetail;
+  updates: PublicTaskUpdate[];
+  onPosted: () => void;
 }
 
 /**
@@ -31,79 +31,79 @@ interface UpdatesPanelProps {
  * listed in the History tab.
  */
 export function UpdatesPanel({ task, updates, onPosted }: UpdatesPanelProps) {
-  const taskId = task.id
+  const taskId = task.id;
   const [state, setState] = useState<TaskStatusValue>({
     status: task.status,
     progress: task.progress,
     dueDate: task.dueDate ?? '',
-  })
-  const [body, setBody] = useState('')
-  const [links, setLinks] = useState<TaskLink[]>([])
-  const [files, setFiles] = useState<File[]>([])
-  const [fileProblems, setFileProblems] = useState<string[]>([])
-  const [internal, setInternal] = useState(true) // on by default: nothing reaches the client by accident
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [pending, setPending] = useState(false)
-  const [progress, setProgress] = useState<number | null>(null)
+  });
+  const [body, setBody] = useState('');
+  const [links, setLinks] = useState<TaskLink[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileProblems, setFileProblems] = useState<string[]>([]);
+  const [internal, setInternal] = useState(true); // on by default: nothing reaches the client by accident
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
 
   function addFiles(chosen: File[]) {
-    const picked = pickFiles(files, chosen, ATTACHMENT_LIMITS.maxFilesPerUpload)
-    setFiles(picked.files)
-    setFileProblems(picked.problems)
-    setNotice('')
+    const picked = pickFiles(files, chosen, ATTACHMENT_LIMITS.maxFilesPerUpload);
+    setFiles(picked.files);
+    setFileProblems(picked.problems);
+    setNotice('');
   }
 
   async function submit(e: SubmitEvent) {
-    e.preventDefault()
-    const input = { body, links: links.filter((l) => l.label || l.url), internal }
-    const parsed = taskUpdateSchema.safeParse(input)
+    e.preventDefault();
+    const input = { body, links: links.filter((l) => l.label || l.url), internal };
+    const parsed = taskUpdateSchema.safeParse(input);
     if (!parsed.success)
-      return setError(parsed.error.issues[0]?.message ?? 'Please check the update.')
-    const progress = taskProgressSchema.safeParse(state)
+      return setError(parsed.error.issues[0]?.message ?? 'Please check the update.');
+    const progress = taskProgressSchema.safeParse(state);
     if (!progress.success)
-      return setError(progress.error.issues[0]?.message ?? 'Please check the status.')
-    setError('')
-    setPending(true)
+      return setError(progress.error.issues[0]?.message ?? 'Please check the status.');
+    setError('');
+    setPending(true);
     try {
       const changed =
         state.status !== task.status ||
         state.progress !== task.progress ||
-        state.dueDate !== (task.dueDate ?? '')
-      if (changed) await api.patch(`/admin/tasks/${taskId}/status`, progress.data)
+        state.dueDate !== (task.dueDate ?? '');
+      if (changed) await api.patch(`/admin/tasks/${taskId}/status`, progress.data);
       if (files.length > 0) {
         // With files the update goes up as a form; the server checks and scans every file first.
         await uploadFiles(`/admin/tasks/${taskId}/updates`, 'attachments', files, setProgress, {
           body: parsed.data.body,
           links: JSON.stringify(parsed.data.links),
           internal: String(parsed.data.internal),
-        })
+        });
       } else {
-        await api.post(`/admin/tasks/${taskId}/updates`, parsed.data)
+        await api.post(`/admin/tasks/${taskId}/updates`, parsed.data);
       }
-      setBody('')
-      setLinks([])
-      setFiles([])
-      setFileProblems([])
+      setBody('');
+      setLinks([]);
+      setFiles([]);
+      setFileProblems([]);
       setNotice(
         internal
           ? 'Draft saved. It is not sent to the client.'
           : 'Update posted and emailed to the client.',
-      )
-      setInternal(true) // back to the safe default
-      onPosted()
+      );
+      setInternal(true); // back to the safe default
+      onPosted();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not post the update.')
+      setError(err instanceof ApiError ? err.message : 'Could not post the update.');
     } finally {
-      setPending(false)
-      setProgress(null)
+      setPending(false);
+      setProgress(null);
     }
   }
 
-  const drafts = updates.filter((u) => u.internal)
+  const drafts = updates.filter((u) => u.internal);
 
   const setLink = (i: number, key: keyof TaskLink, value: string) =>
-    setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, [key]: value } : l)))
+    setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, [key]: value } : l)));
 
   return (
     <div className={styles.wrap}>
@@ -122,8 +122,8 @@ export function UpdatesPanel({ task, updates, onPosted }: UpdatesPanelProps) {
           rows={4}
           value={body}
           onChange={(e) => {
-            setBody(e.target.value)
-            setNotice('')
+            setBody(e.target.value);
+            setNotice('');
           }}
           placeholder="What changed? What's next?"
         />
@@ -217,5 +217,5 @@ export function UpdatesPanel({ task, updates, onPosted }: UpdatesPanelProps) {
         </section>
       )}
     </div>
-  )
+  );
 }

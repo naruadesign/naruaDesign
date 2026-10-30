@@ -1,22 +1,22 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Link } from 'react-router'
-import styles from './Button.module.css'
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router';
+import styles from './Button.module.css';
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'dark' | 'glass' | 'inverse'
-type Size = 'sm' | 'md' | 'lg'
+type Variant = 'primary' | 'secondary' | 'danger' | 'dark' | 'glass' | 'inverse';
+type Size = 'sm' | 'md' | 'lg';
 
 interface CommonProps {
-  children: ReactNode
-  variant?: Variant
-  size?: Size
-  fullWidth?: boolean
-  className?: string
+  children: ReactNode;
+  variant?: Variant;
+  size?: Size;
+  fullWidth?: boolean;
+  className?: string;
 }
 
 function classes({ variant = 'primary', size = 'md', fullWidth, className = '' }: CommonProps) {
   return [styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, className]
     .filter(Boolean)
-    .join(' ')
+    .join(' ');
 }
 
 export function Button({
@@ -36,7 +36,7 @@ export function Button({
     >
       {children}
     </button>
-  )
+  );
 }
 
 /**
@@ -48,24 +48,24 @@ export function ButtonLink({
   download,
   ...props
 }: CommonProps & { href: string; download?: boolean }) {
-  const className = classes(props)
+  const className = classes(props);
   if (download) {
     return (
       <a href={href} className={className} download>
         {props.children}
       </a>
-    )
+    );
   }
   if (/^https?:\/\//.test(href)) {
     return (
       <a href={href} className={className} target="_blank" rel="noopener noreferrer">
         {props.children}
       </a>
-    )
+    );
   }
   return (
     <Link to={href} className={className}>
       {props.children}
     </Link>
-  )
+  );
 }

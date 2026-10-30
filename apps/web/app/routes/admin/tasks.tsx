@@ -9,40 +9,40 @@ import {
   type TaskStatus,
   type TaskSummary,
   type TaskType,
-} from '@narua/shared'
-import { useSearchParams } from 'react-router'
-import styles from '~/components/admin/admin.module.css'
-import { TaskList } from '~/components/admin/TaskList'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { Pagination } from '~/components/ui/Pagination/Pagination'
-import { pageMeta } from '~/content/site'
-import { useApiData } from '~/lib/useApiData'
+} from '@narua/shared';
+import { useSearchParams } from 'react-router';
+import styles from '~/components/admin/admin.module.css';
+import { TaskList } from '~/components/admin/TaskList';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { Pagination } from '~/components/ui/Pagination/Pagination';
+import { pageMeta } from '~/content/site';
+import { useApiData } from '~/lib/useApiData';
 
-export const meta = () => pageMeta('Tasks · Admin')
+export const meta = () => pageMeta('Tasks · Admin');
 
-type Row = TaskSummary & { clientEmail: string }
+type Row = TaskSummary & { clientEmail: string };
 
 export default function AdminTasks() {
-  const [params, setParams] = useSearchParams()
-  const status = params.get('status') as TaskStatus | null
-  const priority = params.get('priority') as TaskPriority | null
-  const taskType = params.get('taskType') as TaskType | null
-  const page = Number(params.get('page') ?? 1)
+  const [params, setParams] = useSearchParams();
+  const status = params.get('status') as TaskStatus | null;
+  const priority = params.get('priority') as TaskPriority | null;
+  const taskType = params.get('taskType') as TaskType | null;
+  const page = Number(params.get('page') ?? 1);
   const filters = {
     ...(status && { status }),
     ...(priority && { priority }),
     ...(taskType && { taskType }),
-  }
-  const query = new URLSearchParams({ page: String(page), ...filters })
+  };
+  const query = new URLSearchParams({ page: String(page), ...filters });
   /** Changes one filter and goes back to page 1. */
   const setFilter = (key: 'status' | 'priority' | 'taskType', value: string | null) => {
-    const next = { ...filters } as Record<string, string>
-    if (value) next[key] = value
-    else delete next[key]
-    setParams(next)
-  }
-  const { data, error } = useApiData<{ items: Row[]; total: number }>(`/admin/tasks?${query}`)
+    const next = { ...filters } as Record<string, string>;
+    if (value) next[key] = value;
+    else delete next[key];
+    setParams(next);
+  };
+  const { data, error } = useApiData<{ items: Row[]; total: number }>(`/admin/tasks?${query}`);
 
   return (
     <>
@@ -106,5 +106,5 @@ export default function AdminTasks() {
         />
       )}
     </>
-  )
+  );
 }

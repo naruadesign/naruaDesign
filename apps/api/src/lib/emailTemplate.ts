@@ -1,11 +1,11 @@
-import { escapeHtml } from './html'
+import { escapeHtml } from './html';
 
 interface EmailContent {
-  heading: string
-  paragraphs: string[]
-  button?: { label: string; url: string }
+  heading: string;
+  paragraphs: string[];
+  button?: { label: string; url: string };
   /** Small print under the button, e.g. "This link expires in 24 hours." */
-  note?: string
+  note?: string;
 }
 
 /** Simple, branded email layout. All text is escaped; only the layout is HTML. */
@@ -17,7 +17,7 @@ export function renderEmail({ heading, paragraphs, button, note }: EmailContent)
     ...(button ? [`${button.label}: ${button.url}`, ''] : []),
     ...(note ? [note, ''] : []),
     '— Narua Design · https://naruadesign.com',
-  ].join('\n')
+  ].join('\n');
 
   const html = `<!doctype html>
 <html><body style="margin:0;padding:24px;background:#f9fafb;font-family:Arial,Helvetica,sans-serif;color:#111827">
@@ -38,7 +38,7 @@ export function renderEmail({ heading, paragraphs, button, note }: EmailContent)
     </table>
     <p style="margin:16px 0 0;font-size:12px;color:#9ca3af">Narua Design · naruadesign.com</p>
   </td></tr></table>
-</body></html>`
+</body></html>`;
 
-  return { html, text }
+  return { html, text };
 }

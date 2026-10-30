@@ -1,39 +1,39 @@
-import type { AdminContactMessage, Paginated } from '@narua/shared'
-import { useState } from 'react'
-import { listCountries } from '@narua/shared'
-import styles from '~/components/admin/admin.module.css'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { Pagination } from '~/components/ui/Pagination/Pagination'
-import { pageMeta } from '~/content/site'
-import { api } from '~/lib/api'
-import { useApiData } from '~/lib/useApiData'
+import type { AdminContactMessage, Paginated } from '@narua/shared';
+import { useState } from 'react';
+import { listCountries } from '@narua/shared';
+import styles from '~/components/admin/admin.module.css';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { Pagination } from '~/components/ui/Pagination/Pagination';
+import { pageMeta } from '~/content/site';
+import { api } from '~/lib/api';
+import { useApiData } from '~/lib/useApiData';
 
-export const meta = () => pageMeta('Messages · Admin')
+export const meta = () => pageMeta('Messages · Admin');
 
 /** A moment shown in the given time zone, e.g. "Fri, Oct 23, 2026, 3:00 PM". */
 const formatInZone = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(
     new Date(iso),
-  )
-const countryName = (code: string) => countries.find((c) => c.code === code)?.name ?? code
+  );
+const countryName = (code: string) => countries.find((c) => c.code === code)?.name ?? code;
 
-const countries = listCountries()
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const countries = listCountries();
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function AdminMessages() {
-  const [archived, setArchived] = useState(false)
-  const [page, setPage] = useState(1)
+  const [archived, setArchived] = useState(false);
+  const [page, setPage] = useState(1);
   const { data, error, reload } = useApiData<Paginated<AdminContactMessage>>(
     `/admin/messages?archived=${archived}&page=${page}`,
-  )
+  );
 
   const update = async (id: string, patch: { read?: boolean; archived?: boolean }) => {
-    await api.patch(`/admin/messages/${id}`, patch)
-    await reload()
-  }
+    await api.patch(`/admin/messages/${id}`, patch);
+    await reload();
+  };
 
   return (
     <>
@@ -50,8 +50,8 @@ export default function AdminMessages() {
               aria-pressed={archived === a}
               className={`${styles.tab} ${archived === a ? styles.tabActive : ''}`}
               onClick={() => {
-                setArchived(a)
-                setPage(1)
+                setArchived(a);
+                setPage(1);
               }}
             >
               {a ? 'Archived' : 'Inbox'}
@@ -120,5 +120,5 @@ export default function AdminMessages() {
         />
       )}
     </>
-  )
+  );
 }

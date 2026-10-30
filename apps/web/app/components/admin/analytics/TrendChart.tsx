@@ -1,47 +1,47 @@
-import type { AnalyticsDay } from '@narua/shared'
-import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { formatCount, longDay, niceMax, shortDay } from './format'
-import styles from './analytics.module.css'
+import type { AnalyticsDay } from '@narua/shared';
+import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { formatCount, longDay, niceMax, shortDay } from './format';
+import styles from './analytics.module.css';
 
-const W = 720
-const H = 240
-const PAD = { left: 44, right: 16, top: 12, bottom: 28 }
-const PLOT_W = W - PAD.left - PAD.right
-const PLOT_H = H - PAD.top - PAD.bottom
+const W = 720;
+const H = 240;
+const PAD = { left: 44, right: 16, top: 12, bottom: 28 };
+const PLOT_W = W - PAD.left - PAD.right;
+const PLOT_H = H - PAD.top - PAD.bottom;
 
 /** Views and visitors per day: two thin lines, a hover/keyboard readout, and a table view. */
 export function TrendChart({ days }: { days: AnalyticsDay[] }) {
-  const [active, setActive] = useState<number | null>(null)
-  const [table, setTable] = useState(false)
-  const titleId = useId()
+  const [active, setActive] = useState<number | null>(null);
+  const [table, setTable] = useState(false);
+  const titleId = useId();
 
-  const max = niceMax(Math.max(...days.map((d) => Math.max(d.views, d.visitors)), 0))
+  const max = niceMax(Math.max(...days.map((d) => Math.max(d.views, d.visitors)), 0));
   const x = (i: number) =>
-    PAD.left + (days.length <= 1 ? PLOT_W / 2 : (i * PLOT_W) / (days.length - 1))
-  const y = (value: number) => PAD.top + PLOT_H * (1 - value / max)
+    PAD.left + (days.length <= 1 ? PLOT_W / 2 : (i * PLOT_W) / (days.length - 1));
+  const y = (value: number) => PAD.top + PLOT_H * (1 - value / max);
   const line = (pick: (d: AnalyticsDay) => number) =>
     days
       .map((d, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(pick(d)).toFixed(1)}`)
-      .join(' ')
+      .join(' ');
 
-  const ticks = [0, 1, 2, 3, 4].map((n) => (max * n) / 4)
-  const labelEvery = Math.max(1, Math.ceil(days.length / 6))
-  const hasData = days.some((d) => d.views > 0)
-  const current = active === null ? null : days[active]
+  const ticks = [0, 1, 2, 3, 4].map((n) => (max * n) / 4);
+  const labelEvery = Math.max(1, Math.ceil(days.length / 6));
+  const hasData = days.some((d) => d.views > 0);
+  const current = active === null ? null : days[active];
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    const px = ((e.clientX - box.left) / box.width) * W
-    const index = days.length <= 1 ? 0 : Math.round(((px - PAD.left) / PLOT_W) * (days.length - 1))
-    setActive(Math.min(days.length - 1, Math.max(0, index)))
-  }
+    const box = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - box.left) / box.width) * W;
+    const index = days.length <= 1 ? 0 : Math.round(((px - PAD.left) / PLOT_W) * (days.length - 1));
+    setActive(Math.min(days.length - 1, Math.max(0, index)));
+  };
   const keys = (e: KeyboardEvent<SVGSVGElement>) => {
-    if (e.key === 'ArrowLeft') setActive((i) => Math.max(0, (i ?? days.length) - 1))
-    else if (e.key === 'ArrowRight') setActive((i) => Math.min(days.length - 1, (i ?? -1) + 1))
-    else if (e.key === 'Escape') setActive(null)
-    else return
-    e.preventDefault()
-  }
+    if (e.key === 'ArrowLeft') setActive((i) => Math.max(0, (i ?? days.length) - 1));
+    else if (e.key === 'ArrowRight') setActive((i) => Math.min(days.length - 1, (i ?? -1) + 1));
+    else if (e.key === 'Escape') setActive(null);
+    else return;
+    e.preventDefault();
+  };
 
   return (
     <div>
@@ -167,7 +167,7 @@ export function TrendChart({ days }: { days: AnalyticsDay[] }) {
 
             {/* The end of each line, or every point when there is just one day. */}
             {(days.length === 1 ? days : days.slice(-1)).map((d, k) => {
-              const i = days.length === 1 ? 0 : days.length - 1 + k
+              const i = days.length === 1 ? 0 : days.length - 1 + k;
               return (
                 <g key={d.day}>
                   <circle
@@ -187,7 +187,7 @@ export function TrendChart({ days }: { days: AnalyticsDay[] }) {
                     strokeWidth={2}
                   />
                 </g>
-              )
+              );
             })}
 
             {current && active !== null && (
@@ -240,5 +240,5 @@ export function TrendChart({ days }: { days: AnalyticsDay[] }) {
         </div>
       )}
     </div>
-  )
+  );
 }

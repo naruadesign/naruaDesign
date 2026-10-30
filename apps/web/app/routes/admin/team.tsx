@@ -1,58 +1,58 @@
-import { addAdminSchema } from '@narua/shared'
-import { useState } from 'react'
-import { Navigate } from 'react-router'
-import styles from '~/components/admin/admin.module.css'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import { api, ApiError } from '~/lib/api'
-import { useAuth } from '~/lib/auth'
-import { useApiData } from '~/lib/useApiData'
-import { useApiForm } from '~/lib/useApiForm'
+import { addAdminSchema } from '@narua/shared';
+import { useState } from 'react';
+import { Navigate } from 'react-router';
+import styles from '~/components/admin/admin.module.css';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import { api, ApiError } from '~/lib/api';
+import { useAuth } from '~/lib/auth';
+import { useApiData } from '~/lib/useApiData';
+import { useApiForm } from '~/lib/useApiForm';
 
-export const meta = () => pageMeta('Admin team · Admin')
+export const meta = () => pageMeta('Admin team · Admin');
 
 interface AdminRow {
-  id: string
-  email: string
-  role: 'admin' | 'owner'
-  twoFactorEnabled: boolean
-  createdAt: string
+  id: string;
+  email: string;
+  role: 'admin' | 'owner';
+  twoFactorEnabled: boolean;
+  createdAt: string;
 }
 
 export default function AdminTeam() {
-  const { user } = useAuth()
+  const { user } = useAuth();
   const { data, error, reload } = useApiData<{ admins: AdminRow[] }>(
     user?.role === 'owner' ? '/admin/admins' : null,
-  )
-  const [notice, setNotice] = useState('')
-  const [actionError, setActionError] = useState('')
+  );
+  const [notice, setNotice] = useState('');
+  const [actionError, setActionError] = useState('');
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: addAdminSchema,
     async onSubmit(values, form) {
-      await api.post('/admin/admins', values)
+      await api.post('/admin/admins', values);
       setNotice(
         `${values.email} is now an admin. They'll set up two-factor sign-in when they next sign in.`,
-      )
-      form.reset()
-      await reload()
+      );
+      form.reset();
+      await reload();
     },
-  })
+  });
 
-  if (user?.role !== 'owner') return <Navigate to="/admin" replace />
+  if (user?.role !== 'owner') return <Navigate to="/admin" replace />;
 
   async function act(text: string, confirmText: string, action: () => Promise<unknown>) {
-    if (!window.confirm(confirmText)) return
-    setActionError('')
+    if (!window.confirm(confirmText)) return;
+    setActionError('');
     try {
-      await action()
-      setNotice(text)
-      await reload()
+      await action();
+      setNotice(text);
+      await reload();
     } catch (e) {
-      setActionError(e instanceof ApiError ? e.message : 'Something went wrong.')
+      setActionError(e instanceof ApiError ? e.message : 'Something went wrong.');
     }
   }
 
@@ -140,5 +140,5 @@ export default function AdminTeam() {
         </div>
       )}
     </div>
-  )
+  );
 }

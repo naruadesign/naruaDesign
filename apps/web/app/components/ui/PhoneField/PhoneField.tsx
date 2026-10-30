@@ -1,14 +1,14 @@
-import { listCountries } from '@narua/shared'
-import { useId, useMemo, useState } from 'react'
-import { guessCountry } from '~/lib/country'
-import styles from './PhoneField.module.css'
+import { listCountries } from '@narua/shared';
+import { useId, useMemo, useState } from 'react';
+import { guessCountry } from '~/lib/country';
+import styles from './PhoneField.module.css';
 
 interface PhoneFieldProps {
-  countryName?: string
-  phoneName?: string
-  defaultCountry?: string
-  defaultPhone?: string
-  error?: string
+  countryName?: string;
+  phoneName?: string;
+  defaultCountry?: string;
+  defaultPhone?: string;
+  error?: string;
 }
 
 /** Country calling-code dropdown (every country) + phone number input. */
@@ -19,10 +19,10 @@ export function PhoneField({
   defaultPhone,
   error,
 }: PhoneFieldProps) {
-  const id = useId()
-  const countries = useMemo(() => listCountries(), [])
-  const [country, setCountry] = useState(() => defaultCountry ?? guessCountry(countries))
-  const selected = countries.find((c) => c.code === country)
+  const id = useId();
+  const countries = useMemo(() => listCountries(), []);
+  const [country, setCountry] = useState(() => defaultCountry ?? guessCountry(countries));
+  const selected = countries.find((c) => c.code === country);
 
   return (
     <div>
@@ -70,5 +70,5 @@ export function PhoneField({
         </p>
       )}
     </div>
-  )
+  );
 }

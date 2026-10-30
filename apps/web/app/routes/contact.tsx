@@ -1,10 +1,10 @@
-import { ContactForm } from '~/components/sections/ContactForm/ContactForm'
-import { PageShell } from '~/components/ui/PageShell/PageShell'
-import { contactPage } from '~/content/about'
-import { pageMeta, site } from '~/content/site'
-import styles from './text-page.module.css'
+import { ContactForm } from '~/components/sections/ContactForm/ContactForm';
+import { PageShell } from '~/components/ui/PageShell/PageShell';
+import { contactPage } from '~/content/about';
+import { pageMeta, site } from '~/content/site';
+import styles from './text-page.module.css';
 
-export const meta = () => pageMeta(contactPage.title, contactPage.description)
+export const meta = () => pageMeta(contactPage.title, contactPage.description);
 
 export default function Contact() {
   return (
@@ -22,5 +22,5 @@ export default function Contact() {
       </PageShell>
       <ContactForm />
     </>
-  )
+  );
 }

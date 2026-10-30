@@ -1,26 +1,26 @@
-import { formatNational, updateProfileSchema, type PublicUser } from '@narua/shared'
-import { useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { PhoneField } from '~/components/ui/PhoneField/PhoneField'
-import { api } from '~/lib/api'
-import { useAuth } from '~/lib/auth'
-import { useApiForm } from '~/lib/useApiForm'
-import styles from './account.module.css'
+import { formatNational, updateProfileSchema, type PublicUser } from '@narua/shared';
+import { useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { PhoneField } from '~/components/ui/PhoneField/PhoneField';
+import { api } from '~/lib/api';
+import { useAuth } from '~/lib/auth';
+import { useApiForm } from '~/lib/useApiForm';
+import styles from './account.module.css';
 
 export function ProfileForm({ user }: { user: PublicUser }) {
-  const { setUser } = useAuth()
-  const [saved, setSaved] = useState(false)
+  const { setUser } = useAuth();
+  const [saved, setSaved] = useState(false);
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: updateProfileSchema,
     async onSubmit(values) {
-      setSaved(false)
-      const res = await api.patch<{ user: PublicUser }>('/account/profile', values)
-      setUser(res.user)
-      setSaved(true)
+      setSaved(false);
+      const res = await api.patch<{ user: PublicUser }>('/account/profile', values);
+      setUser(res.user);
+      setSaved(true);
     },
-  })
+  });
 
   return (
     <Card title="Profile">
@@ -42,5 +42,5 @@ export function ProfileForm({ user }: { user: PublicUser }) {
         </div>
       </form>
     </Card>
-  )
+  );
 }

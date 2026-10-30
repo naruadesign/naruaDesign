@@ -1,4 +1,4 @@
-import { pino } from 'pino'
+import { pino } from 'pino';
 
 export function createLogger(level: string) {
   return pino({
@@ -14,7 +14,7 @@ export function createLogger(level: string) {
       ],
       censor: '[redacted]',
     },
-  })
+  });
 }
 
-export type Logger = ReturnType<typeof createLogger>
+export type Logger = ReturnType<typeof createLogger>;

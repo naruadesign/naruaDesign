@@ -1,25 +1,25 @@
-import { emailOnlySchema } from '@narua/shared'
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { AuthCard } from '~/components/auth/AuthCard/AuthCard'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { pageMeta } from '~/content/site'
-import { api } from '~/lib/api'
-import { useApiForm } from '~/lib/useApiForm'
+import { emailOnlySchema } from '@narua/shared';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { AuthCard } from '~/components/auth/AuthCard/AuthCard';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { pageMeta } from '~/content/site';
+import { api } from '~/lib/api';
+import { useApiForm } from '~/lib/useApiForm';
 
-export const meta = () => pageMeta('Reset your password')
+export const meta = () => pageMeta('Reset your password');
 
 export default function ForgotPassword() {
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(false);
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: emailOnlySchema,
     async onSubmit(values) {
-      await api.post('/auth/forgot-password', values)
-      setSent(true)
+      await api.post('/auth/forgot-password', values);
+      setSent(true);
     },
-  })
+  });
 
   return (
     <AuthCard
@@ -48,5 +48,5 @@ export default function ForgotPassword() {
         </form>
       )}
     </AuthCard>
-  )
+  );
 }

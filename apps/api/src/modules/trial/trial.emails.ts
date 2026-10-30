@@ -1,12 +1,12 @@
-import { TRIAL_DAYS } from '@narua/shared'
-import { renderEmail } from '../../lib/emailTemplate'
+import { TRIAL_DAYS } from '@narua/shared';
+import { renderEmail } from '../../lib/emailTemplate';
 
 const dateTime = (d: Date) =>
   `${d.toLocaleString('en-US', {
     dateStyle: 'long',
     timeStyle: 'short',
     timeZone: 'UTC',
-  })} UTC`
+  })} UTC`;
 
 /** Emails about the in-app free trial and the deactivation that follows an unused account. */
 export const trialMessages = {
@@ -56,4 +56,4 @@ export const trialMessages = {
       ],
     }),
   }),
-}
+};

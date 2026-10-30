@@ -98,3 +98,33 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Always takes up one line so the layout does not jump when the hint appears. */
+.typing {
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.dots::after {
+  content: '…';
+  display: inline-block;
+  animation: typing-dots 1.2s steps(4, end) infinite;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 0;
+}
+
+@keyframes typing-dots {
+  to {
+    width: 1.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots::after {
+    animation: none;
+    width: auto;
+  }
+}

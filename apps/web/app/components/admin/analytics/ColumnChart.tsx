@@ -1,19 +1,19 @@
-import { formatCount } from './format'
-import styles from './analytics.module.css'
+import { formatCount } from './format';
+import styles from './analytics.module.css';
 
 interface ColumnChartProps {
-  values: number[]
+  values: number[];
   /** One name per column, e.g. "Mon" or "9 am". */
-  names: string[]
+  names: string[];
   /** Short labels under the columns (empty strings hide a label). */
-  labels: string[]
-  unit: string
-  caption: string
+  labels: string[];
+  unit: string;
+  caption: string;
 }
 
 /** A small column chart: hover or focus a column for its value. */
 export function ColumnChart({ values, names, labels, unit, caption }: ColumnChartProps) {
-  const max = Math.max(...values, 1)
+  const max = Math.max(...values, 1);
   return (
     <figure style={{ margin: 0 }}>
       <ul className={styles.columns} aria-label={caption}>
@@ -37,5 +37,5 @@ export function ColumnChart({ values, names, labels, unit, caption }: ColumnChar
         ))}
       </ul>
     </figure>
-  )
+  );
 }

@@ -1,16 +1,16 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
-const DEV_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64')
+const DEV_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');
 
 /** Cloudflare's official test secret: every token passes. Only allowed outside production. */
-export const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA'
-const DEV_APP_SECRET = 'dev-only-secret-change-me-in-production-0000'
+export const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
+const DEV_APP_SECRET = 'dev-only-secret-change-me-in-production-0000';
 
 /**
  * Every environment variable the API reads is declared and validated here.
  * The process refuses to start if something is missing or malformed.
  */
-const e164 = z.string().regex(/^\+[1-9]\d{6,14}$/, 'Use international format, e.g. +19492829597')
+const e164 = z.string().regex(/^\+[1-9]\d{6,14}$/, 'Use international format, e.g. +19492829597');
 
 /** A Stripe Payment Link, e.g. https://buy.stripe.com/test_8wM… (the code after the slash is required). */
 const paymentLink = z
@@ -19,7 +19,7 @@ const paymentLink = z
     /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]{8,}(\?.*)?$/,
     'Copy the full Payment Link from the Stripe Dashboard (https://buy.stripe.com/test_…)',
   )
-  .optional()
+  .optional();
 
 const envSchema = z
   .object({
@@ -105,28 +105,28 @@ const envSchema = z
     SMS_COST_PER_MESSAGE_USD: z.coerce.number().positive().default(0.1),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV !== 'production') return
+    if (env.NODE_ENV !== 'production') return;
     // Fail fast if production is accidentally started with development settings.
     if (env.APP_SECRET === DEV_APP_SECRET) {
       ctx.addIssue({
         code: 'custom',
         path: ['APP_SECRET'],
         message: 'Set a real secret in production',
-      })
+      });
     }
     if (env.ENCRYPTION_KEY === DEV_ENCRYPTION_KEY) {
       ctx.addIssue({
         code: 'custom',
         path: ['ENCRYPTION_KEY'],
         message: 'Set a real key in production',
-      })
+      });
     }
     if (env.TURNSTILE_SECRET === TURNSTILE_TEST_SECRET) {
       ctx.addIssue({
         code: 'custom',
         path: ['TURNSTILE_SECRET'],
         message: 'Test secret not allowed in production',
-      })
+      });
     }
     for (const key of [
       'STRIPE_SECRET_KEY',
@@ -138,41 +138,41 @@ const envSchema = z
       'STRIPE_LINK_ENTERPRISE_YEARLY',
     ] as const) {
       if (!env[key])
-        ctx.addIssue({ code: 'custom', path: [key], message: 'Required in production' })
+        ctx.addIssue({ code: 'custom', path: [key], message: 'Required in production' });
     }
     if (!env.SMTP_USER || !env.SMTP_PASS) {
       ctx.addIssue({
         code: 'custom',
         path: ['SMTP_USER'],
         message: 'SMTP credentials are required in production',
-      })
+      });
     }
-  })
+  });
 
-export type Env = z.infer<typeof envSchema>
+export type Env = z.infer<typeof envSchema>;
 
 /** Whether the visitor-location database is downloaded and refreshed automatically. */
 export function geoAutoUpdate(env: Env): boolean {
-  return env.GEOIP_AUTO_UPDATE ?? env.NODE_ENV === 'production'
+  return env.GEOIP_AUTO_UPDATE ?? env.NODE_ENV === 'production';
 }
 
 /** Whether the browser may send its activity (clicks, page changes, errors) to the log. */
 export function clientLogEnabled(env: Env): boolean {
-  return (env.CLIENT_LOG ?? (env.NODE_ENV === 'production' ? 'off' : 'on')) === 'on'
+  return (env.CLIENT_LOG ?? (env.NODE_ENV === 'production' ? 'off' : 'on')) === 'on';
 }
 
 /** Billing is on only when the Stripe key and webhook secret are configured. */
 export function billingEnabled(env: Env): boolean {
-  return Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET)
+  return Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
 }
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   // Treat "KEY=" (blank) the same as not set, so optional settings can be left empty in .env.
-  const cleaned = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''))
-  const result = envSchema.safeParse(cleaned)
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+  const result = envSchema.safeParse(cleaned);
   if (!result.success) {
-    console.error('Invalid environment configuration:\n' + z.prettifyError(result.error))
-    process.exit(1)
+    console.error('Invalid environment configuration:\n' + z.prettifyError(result.error));
+    process.exit(1);
   }
-  return result.data
+  return result.data;
 }

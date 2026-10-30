@@ -1,47 +1,47 @@
-import { PLAN_NAMES, TRIAL_DAYS, type BillingSummary } from '@narua/shared'
-import { useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button, ButtonLink } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { api, ApiError } from '~/lib/api'
-import { useBillingSummary } from '~/lib/billing'
-import styles from './account.module.css'
+import { PLAN_NAMES, TRIAL_DAYS, type BillingSummary } from '@narua/shared';
+import { useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button, ButtonLink } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { api, ApiError } from '~/lib/api';
+import { useBillingSummary } from '~/lib/billing';
+import styles from './account.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 
 function money(cents: number, currency: string | null) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: (currency ?? 'usd').toUpperCase(),
-  }).format(cents / 100)
+  }).format(cents / 100);
 }
 
 function statusLabel(s: BillingSummary) {
-  if (s.cancelAtPeriodEnd) return 'Cancelled'
-  if (s.paymentFailed) return 'Payment failed, retrying'
-  if (s.freeTrial || s.trialEndsAt) return 'Free trial'
-  return 'Active'
+  if (s.cancelAtPeriodEnd) return 'Cancelled';
+  if (s.paymentFailed) return 'Payment failed, retrying';
+  if (s.freeTrial || s.trialEndsAt) return 'Free trial';
+  return 'Active';
 }
 
 /** Account settings: the current subscription, what it costs, when it ends, and how to cancel. */
 export function SubscriptionCard() {
-  const { summary, error, reload } = useBillingSummary()
-  const [confirming, setConfirming] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [cancelError, setCancelError] = useState('')
+  const { summary, error, reload } = useBillingSummary();
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
   async function cancel() {
-    setCancelError('')
-    setPending(true)
+    setCancelError('');
+    setPending(true);
     try {
-      await api.post(summary?.freeTrial ? '/trial/cancel' : '/billing/cancel')
-      setConfirming(false)
-      await reload()
+      await api.post(summary?.freeTrial ? '/trial/cancel' : '/billing/cancel');
+      setConfirming(false);
+      await reload();
     } catch (e) {
-      setCancelError(e instanceof ApiError ? e.message : 'Could not cancel. Please try again.')
+      setCancelError(e instanceof ApiError ? e.message : 'Could not cancel. Please try again.');
     } finally {
-      setPending(false)
+      setPending(false);
     }
   }
 
@@ -50,14 +50,14 @@ export function SubscriptionCard() {
       <Card title="Subscription">
         <Alert variant="error">{error}</Alert>
       </Card>
-    )
+    );
   }
   if (!summary) {
     return (
       <Card title="Subscription">
         <Loading />
       </Card>
-    )
+    );
   }
   if (!summary.hasAccess) {
     return (
@@ -68,17 +68,19 @@ export function SubscriptionCard() {
           </ButtonLink>
         </div>
       </Card>
-    )
+    );
   }
 
-  const endDate = dateFormat.format(new Date(summary.trialEndsAt ?? summary.currentPeriodEnd ?? ''))
-  const period = summary.interval === 'year' ? 'year' : 'month'
-  const price = summary.amountCents === null ? null : money(summary.amountCents, summary.currency)
+  const endDate = dateFormat.format(
+    new Date(summary.trialEndsAt ?? summary.currentPeriodEnd ?? ''),
+  );
+  const period = summary.interval === 'year' ? 'year' : 'month';
+  const price = summary.amountCents === null ? null : money(summary.amountCents, summary.currency);
   const endLabel = summary.cancelAtPeriodEnd
     ? 'Access ends on'
     : summary.freeTrial || summary.trialEndsAt
       ? 'Free trial ends on'
-      : 'Current period ends on'
+      : 'Current period ends on';
 
   return (
     <Card title="Subscription" description="Your current plan and billing.">
@@ -138,5 +140,5 @@ export function SubscriptionCard() {
         </div>
       )}
     </Card>
-  )
+  );
 }

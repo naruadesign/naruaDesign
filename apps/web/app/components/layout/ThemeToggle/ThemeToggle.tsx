@@ -1,11 +1,11 @@
-import { useSyncExternalStore } from 'react'
-import { Icon } from '~/components/ui/Icon/Icon'
-import { isDark, subscribeToTheme, toggleTheme } from '~/lib/theme'
-import styles from './ThemeToggle.module.css'
+import { useSyncExternalStore } from 'react';
+import { Icon } from '~/components/ui/Icon/Icon';
+import { isDark, subscribeToTheme, toggleTheme } from '~/lib/theme';
+import styles from './ThemeToggle.module.css';
 
 export function ThemeToggle() {
   // Pre-rendered HTML cannot know the visitor's theme, so the server snapshot is "light".
-  const dark = useSyncExternalStore(subscribeToTheme, isDark, () => false)
+  const dark = useSyncExternalStore(subscribeToTheme, isDark, () => false);
 
   return (
     <button
@@ -16,5 +16,5 @@ export function ThemeToggle() {
     >
       <Icon name={dark ? 'sun' : 'moon'} />
     </button>
-  )
+  );
 }

@@ -1,28 +1,28 @@
-import { listCountries, type ContactData } from '@narua/shared'
-import type { MailMessage } from '../../lib/mailer'
-import { escapeHtml, singleLine } from '../../lib/html'
+import { listCountries, type ContactData } from '@narua/shared';
+import type { MailMessage } from '../../lib/mailer';
+import { escapeHtml, singleLine } from '../../lib/html';
 
 /** "Friday, October 23, 2026 at 3:00 PM" in the visitor's own time zone, plus the same moment in UTC. */
 export function describePreferredTime(preferredAt: string, timeZone: string) {
-  const at = new Date(preferredAt)
+  const at = new Date(preferredAt);
   const local = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'full',
     timeStyle: 'short',
     timeZone,
-  }).format(at)
+  }).format(at);
   const utc = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: 'UTC',
-  }).format(at)
-  return { local: `${local} (${timeZone})`, utc: `${utc} UTC` }
+  }).format(at);
+  return { local: `${local} (${timeZone})`, utc: `${utc} UTC` };
 }
 
 /** The notification sent to the Narua inbox. Reply-To is the visitor, so "Reply" just works. */
 export function contactNotification(data: ContactData, inbox: string): MailMessage {
-  const name = singleLine(data.name)
-  const country = listCountries().find((c) => c.code === data.country)?.name ?? data.country
-  const when = describePreferredTime(data.preferredAt, data.timeZone)
+  const name = singleLine(data.name);
+  const country = listCountries().find((c) => c.code === data.country)?.name ?? data.country;
+  const when = describePreferredTime(data.preferredAt, data.timeZone);
 
   return {
     to: inbox,
@@ -46,5 +46,5 @@ export function contactNotification(data: ContactData, inbox: string): MailMessa
       <hr>
       <p style="white-space:pre-wrap">${escapeHtml(data.message)}</p>
     `,
-  }
+  };
 }

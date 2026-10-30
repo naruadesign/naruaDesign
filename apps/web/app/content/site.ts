@@ -7,7 +7,7 @@ export const site = {
   contactEmail: 'info@naruadesign.com',
   logo: '/narua-logo.svg',
   icon: '/favicon.svg',
-}
+};
 
 /** Builds the <title> and description meta tags for a route. */
 export function pageMeta(title: string | undefined, description: string = site.description) {
@@ -16,5 +16,5 @@ export function pageMeta(title: string | undefined, description: string = site.d
     { name: 'description', content: description },
     { property: 'og:title', content: title ?? site.name },
     { property: 'og:description', content: description },
-  ]
+  ];
 }

@@ -1,5 +1,5 @@
-import { reactRouter } from '@react-router/dev/vite'
-import { defineConfig } from 'vite'
+import { reactRouter } from '@react-router/dev/vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [reactRouter()],
@@ -28,7 +28,7 @@ export default defineConfig({
   server: {
     // During development the API runs on :4000; the browser only ever talks to one origin.
     proxy: {
-      '/api': 'http://localhost:4000',
+      '/api': { target: 'http://localhost:4000', ws: true },
     },
   },
-})
+});

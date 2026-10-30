@@ -24,7 +24,7 @@ export const about = {
       ],
     },
   ],
-}
+};
 
 export const contactPage = {
   title: 'Contact Us',
@@ -34,4 +34,4 @@ export const contactPage = {
     "Have a question or want to learn more? We'd love to hear from you.",
     "Fill out the form below and we'll get back to you within one business day.",
   ],
-}
+};

@@ -1,22 +1,22 @@
-import type { TaskSummary } from '@narua/shared'
-import { Link } from 'react-router'
-import { ProgressBar } from '~/components/ui/ProgressBar/ProgressBar'
-import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge'
-import { PriorityBadge, TaskTypeBadge } from '~/components/ui/TaskMeta/TaskMeta'
-import styles from './admin.module.css'
+import type { TaskSummary } from '@narua/shared';
+import { Link } from 'react-router';
+import { ProgressBar } from '~/components/ui/ProgressBar/ProgressBar';
+import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge';
+import { PriorityBadge, TaskTypeBadge } from '~/components/ui/TaskMeta/TaskMeta';
+import styles from './admin.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 interface TaskListProps {
-  tasks: (TaskSummary & { clientEmail?: string })[]
-  emptyText: string
+  tasks: (TaskSummary & { clientEmail?: string })[];
+  emptyText: string;
   /** Show the client column (all-tasks view). */
-  showClient?: boolean
+  showClient?: boolean;
 }
 
 /** Admin table of tasks. */
 export function TaskList({ tasks, emptyText, showClient }: TaskListProps) {
-  if (!tasks.length) return <p className={styles.empty}>{emptyText}</p>
+  if (!tasks.length) return <p className={styles.empty}>{emptyText}</p>;
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -61,5 +61,5 @@ export function TaskList({ tasks, emptyText, showClient }: TaskListProps) {
         </tbody>
       </table>
     </div>
-  )
+  );
 }

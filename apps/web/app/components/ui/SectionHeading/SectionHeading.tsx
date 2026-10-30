@@ -1,11 +1,11 @@
-import styles from './SectionHeading.module.css'
+import styles from './SectionHeading.module.css';
 
 interface SectionHeadingProps {
-  title: string
-  subtitle?: string
-  as?: 'h1' | 'h2'
+  title: string;
+  subtitle?: string;
+  as?: 'h1' | 'h2';
   /** Space below the heading. Use "none" when the next block brings its own padding. */
-  spacing?: 'default' | 'none'
+  spacing?: 'default' | 'none';
 }
 
 export function SectionHeading({
@@ -19,5 +19,5 @@ export function SectionHeading({
       <Tag className={styles.title}>{title}</Tag>
       {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     </div>
-  )
+  );
 }

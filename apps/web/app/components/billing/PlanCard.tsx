@@ -6,34 +6,34 @@ import {
   type BillingInterval,
   type BillingSummary,
   type PaidPlan,
-} from '@narua/shared'
-import { useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { TrialDialog } from '~/components/billing/TrialDialog'
-import { Card } from '~/components/ui/Card/Card'
-import { pricingTiers } from '~/content/pricing'
-import { ApiError } from '~/lib/api'
-import { openBillingPortal, startCheckout } from '~/lib/billing'
-import { formatPrice } from '~/lib/format'
-import styles from './PlanCard.module.css'
+} from '@narua/shared';
+import { useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { TrialDialog } from '~/components/billing/TrialDialog';
+import { Card } from '~/components/ui/Card/Card';
+import { pricingTiers } from '~/content/pricing';
+import { ApiError } from '~/lib/api';
+import { openBillingPortal, startCheckout } from '~/lib/billing';
+import { formatPrice } from '~/lib/format';
+import styles from './PlanCard.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 
 function priceOf(plan: (typeof PAID_PLANS)[number], interval: BillingInterval) {
-  const monthly = pricingTiers.find((t) => t.id === plan)?.monthlyPrice ?? 0
-  return `${formatPrice(interval === 'year' ? yearlyPrice(monthly) : monthly)}/${interval}`
+  const monthly = pricingTiers.find((t) => t.id === plan)?.monthlyPrice ?? 0;
+  return `${formatPrice(interval === 'year' ? yearlyPrice(monthly) : monthly)}/${interval}`;
 }
 
 interface PlanOption {
-  key: string
-  name: string
-  plan: PaidPlan
-  interval: BillingInterval
+  key: string;
+  name: string;
+  plan: PaidPlan;
+  interval: BillingInterval;
   /** The Free card: opens the dialog that starts the in-app 7-day trial (no Stripe, no card). */
-  freeTrial?: boolean
+  freeTrial?: boolean;
   /** Pro cards get a soft peach tint so they stand out from the other light cards. */
-  highlighted?: boolean
+  highlighted?: boolean;
 }
 
 const PLAN_OPTIONS: PlanOption[] = [
@@ -42,31 +42,31 @@ const PLAN_OPTIONS: PlanOption[] = [
   { key: 'pro-year', name: 'Pro Yearly', plan: 'pro', interval: 'year', highlighted: true },
   { key: 'enterprise-month', name: 'Enterprise Monthly', plan: 'enterprise', interval: 'month' },
   { key: 'enterprise-year', name: 'Enterprise Yearly', plan: 'enterprise', interval: 'year' },
-]
+];
 
 /** Shown to users without a paid plan or trial: the only thing on their dashboard. */
 export function ChoosePlan({
   summary,
   onTrialStarted,
 }: {
-  summary: BillingSummary
+  summary: BillingSummary;
   /** Called after the free trial was confirmed and started. */
-  onTrialStarted: () => void
+  onTrialStarted: () => void;
 }) {
-  const [trialOpen, setTrialOpen] = useState(false)
-  const [starting, setStarting] = useState<string | null>(null)
-  const [checkoutError, setCheckoutError] = useState('')
+  const [trialOpen, setTrialOpen] = useState(false);
+  const [starting, setStarting] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState('');
 
   /** Goes to the plan's Stripe Payment Link; Stripe sends the customer back afterwards. */
   async function choose(option: PlanOption) {
-    if (option.freeTrial) return setTrialOpen(true)
-    setCheckoutError('')
-    setStarting(option.key)
+    if (option.freeTrial) return setTrialOpen(true);
+    setCheckoutError('');
+    setStarting(option.key);
     try {
-      await startCheckout(option.plan, option.interval)
+      await startCheckout(option.plan, option.interval);
     } catch (e) {
-      setCheckoutError(e instanceof ApiError ? e.message : 'Could not start checkout.')
-      setStarting(null)
+      setCheckoutError(e instanceof ApiError ? e.message : 'Could not start checkout.');
+      setStarting(null);
     }
   }
 
@@ -78,9 +78,9 @@ export function ChoosePlan({
       <div className={styles.plans}>
         {PLAN_OPTIONS.filter((option) => !option.freeTrial || summary.trialEligible).map(
           (option) => {
-            const { plan, interval, freeTrial } = option
-            const tier = pricingTiers.find((t) => t.id === (freeTrial ? 'starter' : plan))
-            const trial = plan === 'pro' && summary.trialEligible
+            const { plan, interval, freeTrial } = option;
+            const tier = pricingTiers.find((t) => t.id === (freeTrial ? 'starter' : plan));
+            const trial = plan === 'pro' && summary.trialEligible;
             return (
               <div
                 key={option.key}
@@ -119,7 +119,7 @@ export function ChoosePlan({
                   </Button>
                 }
               </div>
-            )
+            );
           },
         )}
       </div>
@@ -129,8 +129,8 @@ export function ChoosePlan({
         open={trialOpen}
         onClose={() => setTrialOpen(false)}
         onStarted={() => {
-          setTrialOpen(false)
-          onTrialStarted()
+          setTrialOpen(false);
+          onTrialStarted();
         }}
       />
       <p className={styles.small}>
@@ -138,29 +138,29 @@ export function ChoosePlan({
         <a href="/#pricing">pricing page</a>.
       </p>
     </Card>
-  )
+  );
 }
 
 /** A paid plan's details and the Manage billing button. Shown inside the dashboard's subscription panel. */
 export function PlanDetails({ summary }: { summary: BillingSummary }) {
-  const [portalError, setPortalError] = useState('')
-  const [opening, setOpening] = useState(false)
+  const [portalError, setPortalError] = useState('');
+  const [opening, setOpening] = useState(false);
 
   async function manage() {
-    setPortalError('')
-    setOpening(true)
+    setPortalError('');
+    setOpening(true);
     try {
-      await openBillingPortal()
+      await openBillingPortal();
     } catch (e) {
-      setPortalError(e instanceof ApiError ? e.message : 'Could not open billing.')
-      setOpening(false)
+      setPortalError(e instanceof ApiError ? e.message : 'Could not open billing.');
+      setOpening(false);
     }
   }
 
-  const paidPlan = summary.plan === 'starter' ? null : summary.plan
+  const paidPlan = summary.plan === 'starter' ? null : summary.plan;
   const periodEnd = summary.currentPeriodEnd
     ? dateFormat.format(new Date(summary.currentPeriodEnd))
-    : ''
+    : '';
 
   return (
     <>
@@ -197,5 +197,5 @@ export function PlanDetails({ summary }: { summary: BillingSummary }) {
         </Button>
       </div>
     </>
-  )
+  );
 }

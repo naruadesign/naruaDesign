@@ -1,26 +1,29 @@
-import { ChoosePlan } from '~/components/billing/PlanCard'
-import { SubscriptionPanel } from '~/components/billing/SubscriptionPanel'
-import { TaskWorkspace } from '~/components/projects/TaskWorkspace'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Container } from '~/components/ui/Container/Container'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import { useAuth } from '~/lib/auth'
-import { useBillingSummary } from '~/lib/billing'
-import styles from './account-pages.module.css'
+import { ChoosePlan } from '~/components/billing/PlanCard';
+import { SubscriptionPanel } from '~/components/billing/SubscriptionPanel';
+import { TaskWorkspace } from '~/components/projects/TaskWorkspace';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Container } from '~/components/ui/Container/Container';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import { useAuth } from '~/lib/auth';
+import { useBillingSummary } from '~/lib/billing';
+import styles from './account-pages.module.css';
 
-export const meta = () => pageMeta('Dashboard')
+export const meta = () => pageMeta('Dashboard');
 
-const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' })
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'long',
+  timeStyle: 'short',
+});
 
 /**
  * Paying (or trialing) clients see their plan, projects and details.
  * Everyone else sees only the plans, as agreed.
  */
 export default function Dashboard() {
-  const { user } = useAuth()
-  const { summary, error, reload } = useBillingSummary()
-  if (!user) return null
+  const { user } = useAuth();
+  const { summary, error, reload } = useBillingSummary();
+  if (!user) return null;
 
   return (
     <Container className={styles.page}>
@@ -47,5 +50,5 @@ export default function Dashboard() {
       )}
       {summary?.hasAccess && <TaskWorkspace />}
     </Container>
-  )
+  );
 }

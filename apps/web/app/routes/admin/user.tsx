@@ -1,53 +1,53 @@
-import { PLAN_NAMES, formatPhone, type AdminUserDetail } from '@narua/shared'
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import styles from '~/components/admin/admin.module.css'
-import { TaskList } from '~/components/admin/TaskList'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import { api, ApiError } from '~/lib/api'
-import { useAuth } from '~/lib/auth'
-import { useApiData } from '~/lib/useApiData'
+import { PLAN_NAMES, formatPhone, type AdminUserDetail } from '@narua/shared';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import styles from '~/components/admin/admin.module.css';
+import { TaskList } from '~/components/admin/TaskList';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import { api, ApiError } from '~/lib/api';
+import { useAuth } from '~/lib/auth';
+import { useApiData } from '~/lib/useApiData';
 
-export const meta = () => pageMeta('User · Admin')
+export const meta = () => pageMeta('User · Admin');
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 export default function AdminUser() {
-  const { id = '' } = useParams()
-  const navigate = useNavigate()
-  const { user: me } = useAuth()
-  const { data, error, reload } = useApiData<AdminUserDetail>(`/admin/users/${id}`)
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const { user: me } = useAuth();
+  const { data, error, reload } = useApiData<AdminUserDetail>(`/admin/users/${id}`);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function act(label: string, action: () => Promise<unknown>, confirmText?: string) {
-    if (confirmText && !window.confirm(confirmText)) return
-    setBusy(true)
-    setMessage(null)
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    setMessage(null);
     try {
-      await action()
-      setMessage({ type: 'success', text: label })
-      await reload()
+      await action();
+      setMessage({ type: 'success', text: label });
+      await reload();
     } catch (e) {
       setMessage({
         type: 'error',
         text: e instanceof ApiError ? e.message : 'Something went wrong.',
-      })
+      });
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
-  if (error) return <Alert variant="error">{error}</Alert>
-  if (!data) return <Loading />
-  const { user, billing, tasks, sessionCount } = data
-  const isSelf = me?.id === user.id
+  if (error) return <Alert variant="error">{error}</Alert>;
+  if (!data) return <Loading />;
+  const { user, billing, tasks, sessionCount } = data;
+  const isSelf = me?.id === user.id;
   const canManage =
-    !isSelf && user.role !== 'owner' && (user.role === 'client' || me?.role === 'owner')
+    !isSelf && user.role !== 'owner' && (user.role === 'client' || me?.role === 'owner');
 
   return (
     <div className={styles.stack}>
@@ -159,8 +159,8 @@ export default function AdminUser() {
                 act(
                   'Account deleted.',
                   async () => {
-                    await api.delete(`/admin/users/${id}`)
-                    navigate('/admin/users', { replace: true })
+                    await api.delete(`/admin/users/${id}`);
+                    navigate('/admin/users', { replace: true });
                   },
                   `Permanently delete ${user.email} and all their tasks and images? This cannot be undone.`,
                 )
@@ -172,5 +172,5 @@ export default function AdminUser() {
         </Card>
       )}
     </div>
-  )
+  );
 }

@@ -1,14 +1,14 @@
-import { useState, type ChangeEvent, type DragEvent } from 'react'
-import styles from './FileDropzone.module.css'
+import { useState, type ChangeEvent, type DragEvent } from 'react';
+import styles from './FileDropzone.module.css';
 
 interface FileDropzoneProps {
-  id: string
+  id: string;
   /** Value for the file input's `accept`, e.g. ".pdf,.zip". */
-  accept: string
-  onFiles: (files: File[]) => void
-  title?: string
-  hint?: string
-  disabled?: boolean
+  accept: string;
+  onFiles: (files: File[]) => void;
+  title?: string;
+  hint?: string;
+  disabled?: boolean;
 }
 
 /**
@@ -23,17 +23,17 @@ export function FileDropzone({
   hint,
   disabled,
 }: FileDropzoneProps) {
-  const [dragging, setDragging] = useState(false)
+  const [dragging, setDragging] = useState(false);
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
-    onFiles(Array.from(event.target.files ?? []))
-    event.target.value = '' // lets the same file be chosen again after removing it
+    onFiles(Array.from(event.target.files ?? []));
+    event.target.value = ''; // lets the same file be chosen again after removing it
   }
 
   function onDrop(event: DragEvent<HTMLLabelElement>) {
-    event.preventDefault()
-    setDragging(false)
-    if (!disabled) onFiles(Array.from(event.dataTransfer.files))
+    event.preventDefault();
+    setDragging(false);
+    if (!disabled) onFiles(Array.from(event.dataTransfer.files));
   }
 
   return (
@@ -41,11 +41,11 @@ export function FileDropzone({
       htmlFor={id}
       className={`${styles.zone} ${dragging ? styles.dragging : ''} ${disabled ? styles.disabled : ''}`}
       onDragOver={(event) => {
-        event.preventDefault() // required, or the browser would open the dropped file
-        if (!disabled) setDragging(true)
+        event.preventDefault(); // required, or the browser would open the dropped file
+        if (!disabled) setDragging(true);
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
       }}
       onDrop={onDrop}
     >
@@ -72,5 +72,5 @@ export function FileDropzone({
       <span className={styles.title}>{dragging ? 'Drop to add the files' : title}</span>
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>
-  )
+  );
 }

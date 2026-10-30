@@ -1,21 +1,21 @@
-import type { PublicTaskUpdate } from '@narua/shared'
-import { AttachmentList } from '~/components/ui/AttachmentList/AttachmentList'
-import { ImageGallery } from '~/components/ui/ImageGallery/ImageGallery'
-import styles from './Timeline.module.css'
+import type { PublicTaskUpdate } from '@narua/shared';
+import { AttachmentList } from '~/components/ui/AttachmentList/AttachmentList';
+import { ImageGallery } from '~/components/ui/ImageGallery/ImageGallery';
+import styles from './Timeline.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 interface TimelineProps {
-  updates: PublicTaskUpdate[]
+  updates: PublicTaskUpdate[];
   /** Admin view: mark internal notes. (Clients never receive them from the API.) */
-  showInternal?: boolean
+  showInternal?: boolean;
   /** Show titles (Update, Links, Attachments) above each part: the History view. */
-  titled?: boolean
+  titled?: boolean;
 }
 
 /** Newest-first list of updates on a task. */
 export function Timeline({ updates, showInternal, titled }: TimelineProps) {
-  if (!updates.length) return <p className={styles.empty}>No updates yet.</p>
+  if (!updates.length) return <p className={styles.empty}>No updates yet.</p>;
   return (
     <ol className={styles.list}>
       {updates.map((u) => (
@@ -49,5 +49,5 @@ export function Timeline({ updates, showInternal, titled }: TimelineProps) {
         </li>
       ))}
     </ol>
-  )
+  );
 }

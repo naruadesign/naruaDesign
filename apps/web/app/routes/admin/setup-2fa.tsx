@@ -1,43 +1,45 @@
-import { twoFactorCodeSchema, type TwoFactorSetup } from '@narua/shared'
-import { useEffect, useRef, useState } from 'react'
-import { AuthCard } from '~/components/auth/AuthCard/AuthCard'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button, ButtonLink } from '~/components/ui/Button/Button'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import { api, ApiError } from '~/lib/api'
-import { useAuth } from '~/lib/auth'
-import { useApiForm } from '~/lib/useApiForm'
-import styles from './setup-2fa.module.css'
+import { twoFactorCodeSchema, type TwoFactorSetup } from '@narua/shared';
+import { useEffect, useRef, useState } from 'react';
+import { AuthCard } from '~/components/auth/AuthCard/AuthCard';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button, ButtonLink } from '~/components/ui/Button/Button';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import { api, ApiError } from '~/lib/api';
+import { useAuth } from '~/lib/auth';
+import { useApiForm } from '~/lib/useApiForm';
+import styles from './setup-2fa.module.css';
 
-export const meta = () => pageMeta('Set up two-factor sign-in')
+export const meta = () => pageMeta('Set up two-factor sign-in');
 
 /** Admins must add an authenticator app before using the admin panel. */
 export default function SetupTwoFactor() {
-  const { user, refresh, logout } = useAuth()
-  const [setup, setSetup] = useState<TwoFactorSetup | null>(null)
-  const [codes, setCodes] = useState<string[] | null>(null)
-  const [error, setError] = useState('')
-  const started = useRef(false)
+  const { user, refresh, logout } = useAuth();
+  const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [error, setError] = useState('');
+  const started = useRef(false);
 
   useEffect(() => {
-    if (started.current || user?.twoFactorEnabled) return
-    started.current = true
+    if (started.current || user?.twoFactorEnabled) return;
+    started.current = true;
     api
       .post<TwoFactorSetup>('/account/2fa/setup')
       .then(setSetup)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : 'Could not start setup.'))
-  }, [user?.twoFactorEnabled])
+      .catch((e: unknown) =>
+        setError(e instanceof ApiError ? e.message : 'Could not start setup.'),
+      );
+  }, [user?.twoFactorEnabled]);
 
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: twoFactorCodeSchema,
     async onSubmit(values) {
-      const res = await api.post<{ recoveryCodes: string[] }>('/account/2fa/enable', values)
-      setCodes(res.recoveryCodes)
-      await refresh() // the rest of the app now knows 2FA is on
+      const res = await api.post<{ recoveryCodes: string[] }>('/account/2fa/enable', values);
+      setCodes(res.recoveryCodes);
+      await refresh(); // the rest of the app now knows 2FA is on
     },
-  })
+  });
 
   if (codes) {
     return (
@@ -61,7 +63,7 @@ export default function SetupTwoFactor() {
           I&apos;ve saved them — continue
         </ButtonLink>
       </AuthCard>
-    )
+    );
   }
 
   if (user?.twoFactorEnabled) {
@@ -71,7 +73,7 @@ export default function SetupTwoFactor() {
           Go to admin
         </ButtonLink>
       </AuthCard>
-    )
+    );
   }
 
   if (error)
@@ -79,8 +81,8 @@ export default function SetupTwoFactor() {
       <AuthCard title="Two-factor sign-in">
         <Alert variant="error">{error}</Alert>
       </AuthCard>
-    )
-  if (!setup) return <Loading />
+    );
+  if (!setup) return <Loading />;
 
   return (
     <AuthCard
@@ -121,5 +123,5 @@ export default function SetupTwoFactor() {
         </Button>
       </form>
     </AuthCard>
-  )
+  );
 }

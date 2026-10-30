@@ -1,7 +1,7 @@
-import js from '@eslint/js'
-import tseslint from 'typescript-eslint'
-import reactHooks from 'eslint-plugin-react-hooks'
-import globals from 'globals'
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
 
 export default tseslint.config(
   { ignores: ['**/build/**', '**/dist/**', '**/.react-router/**', '**/node_modules/**'] },
@@ -31,4 +31,4 @@ export default tseslint.config(
       ],
     },
   },
-)
+);

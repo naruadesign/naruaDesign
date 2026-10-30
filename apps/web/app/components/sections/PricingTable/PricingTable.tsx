@@ -1,18 +1,18 @@
-import { useState, type CSSProperties } from 'react'
-import { YEARLY_DISCOUNT, yearlyPrice, type BillingInterval } from '@narua/shared'
-import { ButtonLink } from '~/components/ui/Button/Button'
-import { Container } from '~/components/ui/Container/Container'
-import { Icon } from '~/components/ui/Icon/Icon'
-import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading'
-import { pricingTiers, type PricingTier } from '~/content/pricing'
-import { subscribeHref } from '~/lib/billing'
-import { formatPrice } from '~/lib/format'
-import { GLASS, glassVars } from '~/styles/palette'
-import styles from './PricingTable.module.css'
+import { useState, type CSSProperties } from 'react';
+import { YEARLY_DISCOUNT, yearlyPrice, type BillingInterval } from '@narua/shared';
+import { ButtonLink } from '~/components/ui/Button/Button';
+import { Container } from '~/components/ui/Container/Container';
+import { Icon } from '~/components/ui/Icon/Icon';
+import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading';
+import { pricingTiers, type PricingTier } from '~/content/pricing';
+import { subscribeHref } from '~/lib/billing';
+import { formatPrice } from '~/lib/format';
+import { GLASS, glassVars } from '~/styles/palette';
+import styles from './PricingTable.module.css';
 
 function TierCard({ tier, interval }: { tier: PricingTier; interval: BillingInterval }) {
-  const free = tier.monthlyPrice === 0
-  const price = interval === 'year' ? yearlyPrice(tier.monthlyPrice) : tier.monthlyPrice
+  const free = tier.monthlyPrice === 0;
+  const price = interval === 'year' ? yearlyPrice(tier.monthlyPrice) : tier.monthlyPrice;
 
   return (
     <div className={`${styles.card} ${tier.highlighted ? styles.highlighted : ''}`}>
@@ -44,11 +44,11 @@ function TierCard({ tier, interval }: { tier: PricingTier; interval: BillingInte
         {tier.cta}
       </ButtonLink>
     </div>
-  )
+  );
 }
 
 export function PricingTable({ showHeading = true }: { showHeading?: boolean }) {
-  const [interval, setInterval] = useState<BillingInterval>('month')
+  const [interval, setInterval] = useState<BillingInterval>('month');
 
   return (
     // The Pro card, pricing buttons and billing toggle use the "rosewood" gradient from the
@@ -87,5 +87,5 @@ export function PricingTable({ showHeading = true }: { showHeading?: boolean }) 
         </div>
       </Container>
     </section>
-  )
+  );
 }

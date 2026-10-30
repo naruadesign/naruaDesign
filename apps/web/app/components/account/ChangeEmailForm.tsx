@@ -1,24 +1,24 @@
-import { changeEmailSchema } from '@narua/shared'
-import { useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { PasswordField } from '~/components/ui/PasswordField/PasswordField'
-import { api } from '~/lib/api'
-import { useApiForm } from '~/lib/useApiForm'
-import styles from './account.module.css'
+import { changeEmailSchema } from '@narua/shared';
+import { useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { PasswordField } from '~/components/ui/PasswordField/PasswordField';
+import { api } from '~/lib/api';
+import { useApiForm } from '~/lib/useApiForm';
+import styles from './account.module.css';
 
 export function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: changeEmailSchema,
     async onSubmit(values, form) {
-      await api.post('/account/change-email', values)
-      setSentTo(values.newEmail ?? null)
-      form.reset()
+      await api.post('/account/change-email', values);
+      setSentTo(values.newEmail ?? null);
+      form.reset();
     },
-  })
+  });
 
   return (
     <Card
@@ -52,5 +52,5 @@ export function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
         </div>
       </form>
     </Card>
-  )
+  );
 }

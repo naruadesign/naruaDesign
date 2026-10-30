@@ -1,9 +1,9 @@
-import type { MailMessage } from '../../lib/mailer'
-import { renderEmail } from '../../lib/emailTemplate'
+import type { MailMessage } from '../../lib/mailer';
+import { renderEmail } from '../../lib/emailTemplate';
 
 /** Every account email in one place, so wording is easy to review and change. */
 
-const NOT_YOU = "If you didn't request this, you can ignore this email."
+const NOT_YOU = "If you didn't request this, you can ignore this email.";
 
 export const authEmails = {
   verifyEmail: (to: string, url: string): MailMessage => ({
@@ -98,4 +98,4 @@ export const authEmails = {
       ],
     }),
   }),
-}
+};

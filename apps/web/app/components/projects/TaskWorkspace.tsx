@@ -1,39 +1,39 @@
-import type { TaskSummary } from '@narua/shared'
-import { useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { TaskPanel } from '~/components/projects/TaskPanel'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button, ButtonLink } from '~/components/ui/Button/Button'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge'
-import { PriorityBadge } from '~/components/ui/TaskMeta/TaskMeta'
-import { filterAndSortTasks, hasOpenTask, TASK_SORTS, type TaskSort } from '~/lib/taskList'
-import { useRenderLog } from '~/lib/useRenderLog'
-import { useApiData } from '~/lib/useApiData'
-import styles from './TaskWorkspace.module.css'
+import type { TaskSummary } from '@narua/shared';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { TaskPanel } from '~/components/projects/TaskPanel';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button, ButtonLink } from '~/components/ui/Button/Button';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge';
+import { PriorityBadge } from '~/components/ui/TaskMeta/TaskMeta';
+import { filterAndSortTasks, hasOpenTask, TASK_SORTS, type TaskSort } from '~/lib/taskList';
+import { useRenderLog } from '~/lib/useRenderLog';
+import { useApiData } from '~/lib/useApiData';
+import styles from './TaskWorkspace.module.css';
 
 /**
  * The dashboard for clients with a plan or trial: their tasks on the left (search + sort, and
  * Add Task) and the selected task on the right (details, admin response, chat).
  */
 export function TaskWorkspace() {
-  const { data, error, reload } = useApiData<{ projects: TaskSummary[] }>('/projects')
-  const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<TaskSort>('newest')
+  const { data, error, reload } = useApiData<{ projects: TaskSummary[] }>('/projects');
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<TaskSort>('newest');
 
-  const all = data?.projects ?? []
+  const all = data?.projects ?? [];
   useRenderLog('TaskWorkspace.tsx', {
     tasks: all.length,
     query,
     sort,
     selected: params.get('task'),
-  })
-  const visible = filterAndSortTasks(all, query, sort)
+  });
+  const visible = filterAndSortTasks(all, query, sort);
   // The task in the address bar (?task=…) wins, then the first one in the list.
-  const wanted = params.get('task')
-  const selected = all.find((t) => t.id === wanted) ?? visible[0] ?? all[0] ?? null
-  const blocked = hasOpenTask(all)
+  const wanted = params.get('task');
+  const selected = all.find((t) => t.id === wanted) ?? visible[0] ?? all[0] ?? null;
+  const blocked = hasOpenTask(all);
 
   return (
     <div className={styles.workspace}>
@@ -139,5 +139,5 @@ export function TaskWorkspace() {
         )}
       </section>
     </div>
-  )
+  );
 }

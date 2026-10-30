@@ -1,13 +1,13 @@
-import type { ReactNode } from 'react'
-import { Container } from '~/components/ui/Container/Container'
-import styles from './AuthCard.module.css'
+import type { ReactNode } from 'react';
+import { Container } from '~/components/ui/Container/Container';
+import styles from './AuthCard.module.css';
 
 interface AuthCardProps {
-  title: string
-  subtitle?: ReactNode
-  children: ReactNode
+  title: string;
+  subtitle?: ReactNode;
+  children: ReactNode;
   /** Links under the card, e.g. "Already have an account? Sign in". */
-  footer?: ReactNode
+  footer?: ReactNode;
 }
 
 /** Centered card used by every sign-in / sign-up / reset page. */
@@ -21,5 +21,5 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
       </div>
       {footer && <div className={styles.footer}>{footer}</div>}
     </Container>
-  )
+  );
 }

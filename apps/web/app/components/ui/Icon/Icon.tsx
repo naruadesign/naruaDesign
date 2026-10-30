@@ -8,15 +8,15 @@ const paths = {
   close: 'M6 18 18 6M6 6l12 12',
   sun: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
   moon: 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z',
-} as const
+} as const;
 
-export type IconName = keyof typeof paths
+export type IconName = keyof typeof paths;
 
 interface IconProps {
-  name: IconName
-  size?: number
-  strokeWidth?: number
-  className?: string
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  className?: string;
 }
 
 export function Icon({ name, size = 20, strokeWidth = 2, className }: IconProps) {
@@ -35,5 +35,5 @@ export function Icon({ name, size = 20, strokeWidth = 2, className }: IconProps)
     >
       <path d={paths[name]} />
     </svg>
-  )
+  );
 }

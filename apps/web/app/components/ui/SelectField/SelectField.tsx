@@ -1,13 +1,13 @@
-import { useId, type SelectHTMLAttributes } from 'react'
-import styles from './SelectField.module.css'
+import { useId, type SelectHTMLAttributes } from 'react';
+import styles from './SelectField.module.css';
 
 interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> {
-  label: string
-  name: string
-  options: { value: string; label: string }[]
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
   /** Text of the empty first option, e.g. "Choose a task type". */
-  placeholder: string
-  error?: string
+  placeholder: string;
+  error?: string;
 }
 
 /** Label + drop-down + accessible error message, styled like FormField. */
@@ -19,8 +19,8 @@ export function SelectField({
   className = '',
   ...rest
 }: SelectFieldProps) {
-  const id = useId()
-  const errorId = `${id}-error`
+  const id = useId();
+  const errorId = `${id}-error`;
   return (
     <div>
       <label htmlFor={id} className={styles.label}>
@@ -46,5 +46,5 @@ export function SelectField({
         </p>
       )}
     </div>
-  )
+  );
 }

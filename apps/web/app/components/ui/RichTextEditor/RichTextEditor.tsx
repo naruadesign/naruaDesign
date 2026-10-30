@@ -1,22 +1,22 @@
-import { TableKit } from '@tiptap/extension-table'
-import { Placeholder } from '@tiptap/extensions'
-import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import contentStyles from '~/components/ui/RichContent/RichContent.module.css'
-import styles from './RichTextEditor.module.css'
+import { TableKit } from '@tiptap/extension-table';
+import { Placeholder } from '@tiptap/extensions';
+import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import contentStyles from '~/components/ui/RichContent/RichContent.module.css';
+import styles from './RichTextEditor.module.css';
 
 interface RichTextEditorProps {
   /** Initial HTML. The editor manages its own state after mounting. */
-  initialHtml: string
-  onChange: (html: string) => void
-  label: string
+  initialHtml: string;
+  onChange: (html: string) => void;
+  label: string;
 }
 
 interface ToolButton {
-  label: string
-  text: string
-  run: (e: Editor) => void
-  isActive?: (e: Editor) => boolean
+  label: string;
+  text: string;
+  run: (e: Editor) => void;
+  isActive?: (e: Editor) => boolean;
 }
 
 const TOOLS: (ToolButton | 'divider')[] = [
@@ -88,11 +88,11 @@ const TOOLS: (ToolButton | 'divider')[] = [
     text: 'Link',
     isActive: (e) => e.isActive('link'),
     run: (e) => {
-      const previous = e.getAttributes('link').href as string | undefined
-      const url = window.prompt('Link address (https://…)', previous ?? 'https://')
-      if (url === null) return
-      if (url === '' || url === 'https://') return void e.chain().focus().unsetLink().run()
-      e.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
+      const previous = e.getAttributes('link').href as string | undefined;
+      const url = window.prompt('Link address (https://…)', previous ?? 'https://');
+      if (url === null) return;
+      if (url === '' || url === 'https://') return void e.chain().focus().unsetLink().run();
+      e.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
     },
   },
   {
@@ -104,7 +104,7 @@ const TOOLS: (ToolButton | 'divider')[] = [
   'divider',
   { label: 'Undo', text: '↶', run: (e) => e.chain().focus().undo().run() },
   { label: 'Redo', text: '↷', run: (e) => e.chain().focus().redo().run() },
-]
+];
 
 const TABLE_TOOLS: ToolButton[] = [
   { label: 'Add row', text: '+ Row', run: (e) => e.chain().focus().addRowAfter().run() },
@@ -116,7 +116,7 @@ const TABLE_TOOLS: ToolButton[] = [
     text: 'Delete table',
     run: (e) => e.chain().focus().deleteTable().run(),
   },
-]
+];
 
 /** Formatting toolbar + editable area (TipTap). Output is HTML; the API sanitizes it. */
 export function RichTextEditor({ initialHtml, onChange, label }: RichTextEditorProps) {
@@ -135,7 +135,7 @@ export function RichTextEditor({ initialHtml, onChange, label }: RichTextEditorP
       attributes: { class: `${contentStyles.content} ${styles.editable}`, 'aria-label': label },
     },
     onUpdate: ({ editor: e }) => onChange(e.isEmpty ? '' : e.getHTML()),
-  })
+  });
 
   // Re-render the toolbar when the selection's formatting changes.
   const active = useEditorState({
@@ -147,7 +147,7 @@ export function RichTextEditor({ initialHtml, onChange, label }: RichTextEditorP
             inTable: e.isActive('table'),
           }
         : null,
-  })
+  });
 
   return (
     <div className={styles.wrap}>
@@ -189,5 +189,5 @@ export function RichTextEditor({ initialHtml, onChange, label }: RichTextEditorP
       )}
       <EditorContent editor={editor} />
     </div>
-  )
+  );
 }

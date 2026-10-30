@@ -9,88 +9,88 @@ import {
   type AnalyticsRow,
   type AnalyticsSourceRow,
   type AnalyticsTotals,
-} from '@narua/shared'
-import { sql, type SQL } from 'drizzle-orm'
-import type { Db } from '../../db/client'
-import { analyticsEvents, pageViews } from '../../db/schema'
+} from '@narua/shared';
+import { sql, type SQL } from 'drizzle-orm';
+import type { Db } from '../../db/client';
+import { analyticsEvents, pageViews } from '../../db/schema';
 
 export interface NewPageView {
-  id: string
-  path: string
-  referrerHost: string | null
-  source: string
-  medium: string
-  campaign: string | null
-  country: string | null
-  region: string | null
-  city: string | null
-  device: string
-  browser: string | null
-  os: string | null
-  language: string | null
-  timeZone: string | null
-  colorScheme: string | null
-  visitorHash: string
-  sessionId: string
-  isEntry: boolean
-  isBot: boolean
-  createdAt: Date
+  id: string;
+  path: string;
+  referrerHost: string | null;
+  source: string;
+  medium: string;
+  campaign: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  device: string;
+  browser: string | null;
+  os: string | null;
+  language: string | null;
+  timeZone: string | null;
+  colorScheme: string | null;
+  visitorHash: string;
+  sessionId: string;
+  isEntry: boolean;
+  isBot: boolean;
+  createdAt: Date;
 }
 
 export interface NewAnalyticsEvent {
-  name: AnalyticsEventName
-  label: string | null
-  visitorHash: string
-  sessionId: string | null
-  source: string | null
-  medium: string | null
-  campaign: string | null
-  country: string | null
-  region: string | null
-  createdAt: Date
+  name: AnalyticsEventName;
+  label: string | null;
+  visitorHash: string;
+  sessionId: string | null;
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  country: string | null;
+  region: string | null;
+  createdAt: Date;
 }
 
 /** What we know about a visitor from their earlier page views (for the first-touch of an event). */
 export interface Attribution {
-  sessionId: string
-  source: string
-  medium: string
-  campaign: string | null
-  country: string | null
-  region: string | null
+  sessionId: string;
+  source: string;
+  medium: string;
+  campaign: string | null;
+  country: string | null;
+  region: string | null;
 }
 
 export interface ReportWindow {
-  from: Date
-  to: Date
-  previousFrom: Date
-  previousTo: Date
-  timeZone: string
-  now: Date
+  from: Date;
+  to: Date;
+  previousFrom: Date;
+  previousTo: Date;
+  timeZone: string;
+  now: Date;
 }
 
 /** Everything the dashboard shows, except the labels the service adds (range, dates, geoMissing). */
 export type ReportData = Omit<
   AnalyticsReport,
   'range' | 'from' | 'to' | 'previousFrom' | 'previousTo' | 'timeZone' | 'geoMissing'
->
+>;
 
 export interface AnalyticsRepository {
   /** False when a view with this id already exists (a repeated message). */
-  insertView(view: NewPageView): Promise<boolean>
+  insertView(view: NewPageView): Promise<boolean>;
   /** The visit this visitor is in the middle of (a view since `since`), if any. */
-  findOpenSession(visitorHash: string, since: Date): Promise<string | null>
+  findOpenSession(visitorHash: string, since: Date): Promise<string | null>;
   /** Stores the time on page once, for views not older than `notBefore`. */
-  setDuration(viewId: string, seconds: number, notBefore: Date): Promise<void>
-  insertEvent(event: NewAnalyticsEvent): Promise<void>
+  setDuration(viewId: string, seconds: number, notBefore: Date): Promise<void>;
+  insertEvent(event: NewAnalyticsEvent): Promise<void>;
   /** First-touch source of a visitor (same day) and their latest visit, or null if never seen. */
-  attributionFor(visitorHash: string): Promise<Attribution | null>
-  report(window: ReportWindow): Promise<ReportData>
+  attributionFor(visitorHash: string): Promise<Attribution | null>;
+  report(window: ReportWindow): Promise<ReportData>;
   /**
    * Rolls everything before `before` up into daily summaries (no personal data), then deletes the
    * raw rows. Returns how many rows were removed.
    */
-  rollupAndPurge(before: Date): Promise<{ views: number; events: number }>
+  rollupAndPurge(before: Date): Promise<{ views: number; events: number }>;
 }
 
 const zeroTotals: AnalyticsTotals = {
@@ -100,23 +100,23 @@ const zeroTotals: AnalyticsTotals = {
   bounceRate: 0,
   avgVisitSeconds: 0,
   viewsPerVisit: 0,
-}
+};
 
 export function createAnalyticsRepository(db: Db): AnalyticsRepository {
   const rowsOf = async <T extends Record<string, unknown>>(query: SQL) =>
-    (await db.execute<T>(query)).rows
+    (await db.execute<T>(query)).rows;
 
   /** Human views inside a period. */
   const humans = (from: Date, to: Date) =>
-    sql`is_bot = false and created_at >= ${from.toISOString()}::timestamptz and created_at < ${to.toISOString()}::timestamptz`
+    sql`is_bot = false and created_at >= ${from.toISOString()}::timestamptz and created_at < ${to.toISOString()}::timestamptz`;
 
   async function totals(from: Date, to: Date): Promise<AnalyticsTotals> {
     const [row] = await rowsOf<{
-      views: number
-      sessions: number
-      bounces: number
-      avg_seconds: number
-      visitors: number
+      views: number;
+      sessions: number;
+      bounces: number;
+      avg_seconds: number;
+      visitors: number;
     }>(sql`
       with s as (
         select session_id, count(*)::int as n, sum(duration_seconds)::int as d
@@ -128,8 +128,8 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
         (count(*) filter (where n = 1))::int as bounces,
         coalesce(avg(d) filter (where d is not null), 0)::float8 as avg_seconds,
         (select count(distinct visitor_hash)::int from page_views where ${humans(from, to)}) as visitors
-      from s`)
-    if (!row || row.sessions === 0) return { ...zeroTotals }
+      from s`);
+    if (!row || row.sessions === 0) return { ...zeroTotals };
     return {
       views: row.views,
       visitors: row.visitors,
@@ -137,7 +137,7 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
       bounceRate: row.bounces / row.sessions,
       avgVisitSeconds: Math.round(row.avg_seconds),
       viewsPerVisit: row.views / row.sessions,
-    }
+    };
   }
 
   /** A breakdown by one of a few fixed columns (never user input). */
@@ -146,15 +146,15 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
       select coalesce(${sql.raw(column)}, 'Unknown') as label, count(*)::int as views,
              count(distinct visitor_hash)::int as visitors
       from page_views where ${humans(w.from, w.to)}
-      group by 1 order by 2 desc, 1 limit 15`)
+      group by 1 order by 2 desc, 1 limit 15`);
   }
 
   const place = (r: {
-    country: string | null
-    region?: string | null
-    city?: string | null
-    views: number
-    visitors: number
+    country: string | null;
+    region?: string | null;
+    city?: string | null;
+    views: number;
+    visitors: number;
   }): AnalyticsPlaceRow => ({
     label: r.city ?? r.region ?? r.country ?? 'Unknown',
     country: r.country,
@@ -162,7 +162,7 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
     city: r.city ?? null,
     views: r.views,
     visitors: r.visitors,
-  })
+  });
 
   return {
     async insertView(view) {
@@ -170,45 +170,45 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
         .insert(pageViews)
         .values(view)
         .onConflictDoNothing({ target: pageViews.id })
-        .returning({ id: pageViews.id })
-      return inserted.length > 0
+        .returning({ id: pageViews.id });
+      return inserted.length > 0;
     },
 
     async findOpenSession(visitorHash, since) {
       const [row] = await rowsOf<{ session_id: string }>(sql`
         select session_id from page_views
         where visitor_hash = ${visitorHash} and created_at >= ${since.toISOString()}::timestamptz
-        order by created_at desc limit 1`)
-      return row?.session_id ?? null
+        order by created_at desc limit 1`);
+      return row?.session_id ?? null;
     },
 
     async setDuration(viewId, seconds, notBefore) {
       await db.execute(sql`
         update page_views set duration_seconds = ${seconds}
         where id = ${viewId} and duration_seconds is null
-          and created_at >= ${notBefore.toISOString()}::timestamptz`)
+          and created_at >= ${notBefore.toISOString()}::timestamptz`);
     },
 
     async insertEvent(event) {
-      await db.insert(analyticsEvents).values(event)
+      await db.insert(analyticsEvents).values(event);
     },
 
     async attributionFor(visitorHash) {
       const [latest] = await rowsOf<{ session_id: string }>(sql`
         select session_id from page_views
         where visitor_hash = ${visitorHash} and is_bot = false
-        order by created_at desc limit 1`)
-      if (!latest) return null
+        order by created_at desc limit 1`);
+      if (!latest) return null;
       const [first] = await rowsOf<{
-        source: string
-        medium: string
-        campaign: string | null
-        country: string | null
-        region: string | null
+        source: string;
+        medium: string;
+        campaign: string | null;
+        country: string | null;
+        region: string | null;
       }>(sql`
         select source, medium, campaign, country, region from page_views
         where visitor_hash = ${visitorHash} and is_bot = false and is_entry
-        order by created_at asc limit 1`)
+        order by created_at asc limit 1`);
       return {
         sessionId: latest.session_id,
         source: first?.source ?? 'Direct',
@@ -216,12 +216,12 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
         campaign: first?.campaign ?? null,
         country: first?.country ?? null,
         region: first?.region ?? null,
-      }
+      };
     },
 
     async report(w) {
-      const period = humans(w.from, w.to)
-      const tz = w.timeZone
+      const period = humans(w.from, w.to);
+      const tz = w.timeZone;
       const [
         current,
         previous,
@@ -258,11 +258,11 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
                  count(distinct visitor_hash)::int as visitors
           from page_views where ${period} group by 1 order by 1`),
         rowsOf<{
-          label: string
-          views: number
-          visitors: number
-          entries: number
-          exits: number
+          label: string;
+          views: number;
+          visitors: number;
+          entries: number;
+          exits: number;
         }>(sql`
           with v as (
             select path, visitor_hash, is_entry,
@@ -282,11 +282,11 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
           group by country, region order by views desc, region limit 50`),
         // Small groups could identify a person: only cities with at least 5 visitors are shown.
         rowsOf<{
-          country: string | null
-          region: string | null
-          city: string
-          views: number
-          visitors: number
+          country: string | null;
+          region: string | null;
+          city: string;
+          views: number;
+          visitors: number;
         }>(sql`
           select country, region, city, count(*)::int as views, count(distinct visitor_hash)::int as visitors
           from page_views where ${period} and city is not null
@@ -297,11 +297,11 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
           from page_views where ${period} and is_entry
           group by source, medium order by views desc, source limit 20`),
         rowsOf<{
-          source: string
-          medium: string
-          campaign: string
-          views: number
-          visitors: number
+          source: string;
+          medium: string;
+          campaign: string;
+          views: number;
+          visitors: number;
         }>(sql`
           select source, medium, campaign, count(*)::int as views, count(distinct visitor_hash)::int as visitors
           from page_views where ${period} and is_entry and campaign is not null
@@ -328,13 +328,13 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
           select name, coalesce(country, '??') as label, count(*)::int as n from analytics_events
           where created_at >= ${w.from.toISOString()}::timestamptz and created_at < ${w.to.toISOString()}::timestamptz
           group by 1, 2 order by n desc, label`),
-      ])
+      ]);
 
       const weekdays = Array.from(
         { length: 7 },
         (_, k) => weekdayRows.find((r) => r.k === k)?.n ?? 0,
-      )
-      const hours = Array.from({ length: 24 }, (_, k) => hourRows.find((r) => r.k === k)?.n ?? 0)
+      );
+      const hours = Array.from({ length: 24 }, (_, k) => hourRows.find((r) => r.k === k)?.n ?? 0);
 
       const events: AnalyticsEventRow[] = ANALYTICS_EVENTS.map((name) => ({
         name,
@@ -347,7 +347,7 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
           .filter((r) => r.name === name)
           .slice(0, 5)
           .map((r) => ({ label: r.label, count: r.n })),
-      }))
+      }));
 
       return {
         totals: current,
@@ -375,14 +375,14 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
         weekdays,
         hours,
         events,
-      }
+      };
     },
 
     async rollupAndPurge(before) {
-      const cutoff = before.toISOString()
+      const cutoff = before.toISOString();
       return db.transaction(async (tx) => {
-        const day = sql`(created_at at time zone 'UTC')::date`
-        const human = sql`is_bot = false and created_at < ${cutoff}::timestamptz`
+        const day = sql`(created_at at time zone 'UTC')::date`;
+        const human = sql`is_bot = false and created_at < ${cutoff}::timestamptz`;
         await tx.execute(sql`
           insert into analytics_daily (day, dimension, value, views, visitors)
           select d, dim, val, count(*)::int, count(distinct visitor_hash)::int from (
@@ -400,15 +400,15 @@ export function createAnalyticsRepository(db: Db): AnalyticsRepository {
           ) x group by d, dim, val
           on conflict (day, dimension, value) do update
             set views = analytics_daily.views + excluded.views,
-                visitors = greatest(analytics_daily.visitors, excluded.visitors)`)
+                visitors = greatest(analytics_daily.visitors, excluded.visitors)`);
         const views = await tx.execute(
           sql`delete from page_views where created_at < ${cutoff}::timestamptz`,
-        )
+        );
         const events = await tx.execute(
           sql`delete from analytics_events where created_at < ${cutoff}::timestamptz`,
-        )
-        return { views: views.rowCount ?? 0, events: events.rowCount ?? 0 }
-      })
+        );
+        return { views: views.rowCount ?? 0, events: events.rowCount ?? 0 };
+      });
     },
-  }
+  };
 }

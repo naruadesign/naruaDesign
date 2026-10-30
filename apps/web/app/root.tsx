@@ -1,12 +1,19 @@
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
-import type { Route } from './+types/root'
-import { useEffect } from 'react'
-import { logEvent } from '~/lib/clientLog'
-import { Container } from '~/components/ui/Container/Container'
-import { site } from '~/content/site'
-import { AuthProvider } from '~/lib/auth'
-import { themeInitScript } from '~/lib/theme'
-import './styles/index.css'
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from 'react-router';
+import type { Route } from './+types/root';
+import { useEffect } from 'react';
+import { logEvent } from '~/lib/clientLog';
+import { Container } from '~/components/ui/Container/Container';
+import { site } from '~/content/site';
+import { AuthProvider } from '~/lib/auth';
+import { themeInitScript } from '~/lib/theme';
+import './styles/index.css';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: site.icon, type: 'image/svg+xml' },
@@ -16,7 +23,7 @@ export const links: Route.LinksFunction = () => [
     rel: 'stylesheet',
     href: 'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Parisienne&display=swap',
   },
-]
+];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -34,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }
 
 export default function App() {
@@ -42,7 +49,7 @@ export default function App() {
     <AuthProvider>
       <Outlet />
     </AuthProvider>
-  )
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -51,21 +58,21 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       kind: 'error',
       file: 'root.tsx',
       action: `page crashed: ${error instanceof Error ? error.message : isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : 'unknown error'}`,
-    })
-  }, [error])
+    });
+  }, [error]);
 
-  let title = 'Something went wrong'
-  let details = 'An unexpected error occurred. Please try again.'
-  let stack: string | undefined
+  let title = 'Something went wrong';
+  let details = 'An unexpected error occurred. Please try again.';
+  let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) {
-      title = 'Page not found'
-      details = "The page you're looking for doesn't exist."
+      title = 'Page not found';
+      details = "The page you're looking for doesn't exist.";
     }
   } else if (import.meta.env.DEV && error instanceof Error) {
-    details = error.message
-    stack = error.stack
+    details = error.message;
+    stack = error.stack;
   }
 
   return (
@@ -81,5 +88,5 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         {stack && <pre style={{ marginTop: 'var(--space-6)', overflowX: 'auto' }}>{stack}</pre>}
       </div>
     </Container>
-  )
+  );
 }

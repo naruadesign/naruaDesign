@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
-import styles from './Alert.module.css'
+import type { ReactNode } from 'react';
+import styles from './Alert.module.css';
 
 interface AlertProps {
-  variant?: 'info' | 'success' | 'error'
-  children: ReactNode
+  variant?: 'info' | 'success' | 'error';
+  children: ReactNode;
 }
 
 /** A message box. Errors are announced immediately to screen readers. */
@@ -15,5 +15,5 @@ export function Alert({ variant = 'info', children }: AlertProps) {
     >
       {children}
     </div>
-  )
+  );
 }

@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react';
 
-const subscribe = () => () => {}
+const subscribe = () => () => {};
 
 /**
  * False while the page is being pre-built or hydrated, true once it runs in the browser. Use it
@@ -11,5 +11,5 @@ export function useIsClient() {
     subscribe,
     () => true,
     () => false,
-  )
+  );
 }

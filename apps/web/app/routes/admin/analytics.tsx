@@ -6,12 +6,12 @@ import {
   type AnalyticsRange,
   type AnalyticsReport,
   type AnalyticsRow,
-} from '@narua/shared'
-import { useEffect, useState } from 'react'
-import adminStyles from '~/components/admin/admin.module.css'
-import styles from '~/components/admin/analytics/analytics.module.css'
-import { BarList, type BarRow } from '~/components/admin/analytics/BarList'
-import { ColumnChart } from '~/components/admin/analytics/ColumnChart'
+} from '@narua/shared';
+import { useEffect, useState } from 'react';
+import adminStyles from '~/components/admin/admin.module.css';
+import styles from '~/components/admin/analytics/analytics.module.css';
+import { BarList, type BarRow } from '~/components/admin/analytics/BarList';
+import { ColumnChart } from '~/components/admin/analytics/ColumnChart';
 import {
   change,
   channelName,
@@ -24,57 +24,57 @@ import {
   languageName,
   WEEKDAYS,
   type Change,
-} from '~/components/admin/analytics/format'
-import { TrendChart } from '~/components/admin/analytics/TrendChart'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Card } from '~/components/ui/Card/Card'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { pageMeta } from '~/content/site'
-import { api, ApiError } from '~/lib/api'
+} from '~/components/admin/analytics/format';
+import { TrendChart } from '~/components/admin/analytics/TrendChart';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Card } from '~/components/ui/Card/Card';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { pageMeta } from '~/content/site';
+import { api, ApiError } from '~/lib/api';
 
-export const meta = () => pageMeta('Analytics · Admin')
+export const meta = () => pageMeta('Analytics · Admin');
 
-const REFRESH_MS = 60_000
+const REFRESH_MS = 60_000;
 
 /** The visitor's own time zone: days are cut at midnight here. */
-const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 export default function AdminAnalytics() {
-  const [range, setRange] = useState<AnalyticsRange>('30d')
+  const [range, setRange] = useState<AnalyticsRange>('30d');
   // The answer is kept with the period it belongs to: while a new period loads, the old numbers
   // stay on screen (dimmed), so nothing flashes or jumps.
   const [loaded, setLoaded] = useState<{ range: AnalyticsRange; report: AnalyticsReport } | null>(
     null,
-  )
-  const [error, setError] = useState('')
-  const [timeZone] = useState(browserTimeZone)
-  const report = loaded?.report ?? null
-  const busy = loaded?.range !== range && !error
+  );
+  const [error, setError] = useState('');
+  const [timeZone] = useState(browserTimeZone);
+  const report = loaded?.report ?? null;
+  const busy = loaded?.range !== range && !error;
 
   // Load when the period changes, and refresh quietly every minute while the tab is visible.
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     const load = () =>
       api
         .get<AnalyticsReport>(`/admin/analytics?range=${range}&tz=${encodeURIComponent(timeZone)}`)
         .then((data) => {
-          if (cancelled) return
-          setLoaded({ range, report: data })
-          setError('')
+          if (cancelled) return;
+          setLoaded({ range, report: data });
+          setError('');
         })
         .catch((err: unknown) => {
           if (!cancelled)
-            setError(err instanceof ApiError ? err.message : 'Could not load the statistics.')
-        })
-    void load()
+            setError(err instanceof ApiError ? err.message : 'Could not load the statistics.');
+        });
+    void load();
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void load()
-    }, REFRESH_MS)
+      if (document.visibilityState === 'visible') void load();
+    }, REFRESH_MS);
     return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [range, timeZone])
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [range, timeZone]);
 
   return (
     <div className={styles.root}>
@@ -119,11 +119,11 @@ export default function AdminAnalytics() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function Dashboard({ report }: { report: AnalyticsReport }) {
-  const { totals: t, previous: p } = report
+  const { totals: t, previous: p } = report;
 
   const tiles: { label: string; value: string; delta: Change; upIsGood: boolean }[] = [
     {
@@ -162,7 +162,7 @@ function Dashboard({ report }: { report: AnalyticsReport }) {
       delta: change(Math.round(t.viewsPerVisit * 10), Math.round(p.viewsPerVisit * 10)),
       upIsGood: true,
     },
-  ]
+  ];
 
   return (
     <>
@@ -173,7 +173,7 @@ function Dashboard({ report }: { report: AnalyticsReport }) {
               ? ''
               : (tile.delta.direction === 'up') === tile.upIsGood
                 ? styles.deltaGood
-                : styles.deltaBad
+                : styles.deltaBad;
           return (
             <div key={tile.label} className={adminStyles.stat}>
               <div className={adminStyles.statValue}>{tile.value}</div>
@@ -182,7 +182,7 @@ function Dashboard({ report }: { report: AnalyticsReport }) {
                 <span className={good}>{tile.delta.text}</span> vs the period before
               </span>
             </div>
-          )
+          );
         })}
       </div>
 
@@ -346,10 +346,10 @@ function Dashboard({ report }: { report: AnalyticsReport }) {
         (CC BY 4.0).
       </p>
     </>
-  )
+  );
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function simpleRows(rows: AnalyticsRow[], name: (label: string) => string = (l) => l): BarRow[] {
   return rows.map((r) => ({
@@ -358,21 +358,21 @@ function simpleRows(rows: AnalyticsRow[], name: (label: string) => string = (l) 
     label: name(r.label),
     value: r.views,
     hint: `${formatCount(r.visitors)} ${r.visitors === 1 ? 'visitor' : 'visitors'}`,
-  }))
+  }));
 }
 
 function placeRows(rows: AnalyticsPlaceRow[], level: 'country' | 'region' | 'city'): BarRow[] {
   return rows.map((r) => {
-    const country = countryName(r.country)
+    const country = countryName(r.country);
     // Short on screen (the flag shows the country); the full place is in the hover text.
     const short =
-      (level === 'country' ? country : level === 'region' ? r.region : r.city) ?? country
+      (level === 'country' ? country : level === 'region' ? r.region : r.city) ?? country;
     const full =
       level === 'country'
         ? country
         : level === 'region'
           ? `${r.region}, ${country}`
-          : `${r.city}, ${r.region ?? country}, ${country}`
+          : `${r.city}, ${r.region ?? country}, ${country}`;
     return {
       key: `${r.country}/${r.region}/${r.city}`,
       name: full,
@@ -383,12 +383,12 @@ function placeRows(rows: AnalyticsPlaceRow[], level: 'country' | 'region' | 'cit
       ),
       value: r.views,
       hint: `${formatCount(r.visitors)} ${r.visitors === 1 ? 'visitor' : 'visitors'}`,
-    }
-  })
+    };
+  });
 }
 
 function PagesTable({ rows }: { rows: AnalyticsReport['pages'] }) {
-  if (rows.length === 0) return <p className={styles.empty}>No page views yet.</p>
+  if (rows.length === 0) return <p className={styles.empty}>No page views yet.</p>;
   return (
     <div className={adminStyles.tableWrap}>
       <table className={adminStyles.table}>
@@ -416,5 +416,5 @@ function PagesTable({ rows }: { rows: AnalyticsReport['pages'] }) {
         </tbody>
       </table>
     </div>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import { TASK_STATUS_LABELS, type TaskStatus } from '@narua/shared'
-import { renderEmail } from '../../lib/emailTemplate'
+import { TASK_STATUS_LABELS, type TaskStatus } from '@narua/shared';
+import { renderEmail } from '../../lib/emailTemplate';
 
 /** Emails about tasks: clients get updates immediately; the owner hears about new requests. */
 export const taskEmails = {
@@ -79,4 +79,4 @@ export const taskEmails = {
       button: { label: 'View project', url },
     }),
   }),
-}
+};

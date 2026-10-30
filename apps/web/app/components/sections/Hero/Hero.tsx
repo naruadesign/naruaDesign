@@ -1,10 +1,10 @@
-import { Link } from 'react-router'
-import { ButtonLink } from '~/components/ui/Button/Button'
-import { Container } from '~/components/ui/Container/Container'
-import { site } from '~/content/site'
-import type { CSSProperties } from 'react'
-import { STRIPES } from '~/styles/palette'
-import styles from './Hero.module.css'
+import { Link } from 'react-router';
+import { ButtonLink } from '~/components/ui/Button/Button';
+import { Container } from '~/components/ui/Container/Container';
+import { site } from '~/content/site';
+import type { CSSProperties } from 'react';
+import { STRIPES } from '~/styles/palette';
+import styles from './Hero.module.css';
 
 /**
  * One smooth backdrop built from the whole palette: a left-to-right gradient of every stripe's
@@ -15,16 +15,16 @@ import styles from './Hero.module.css'
 const across = (side: 0 | 1) =>
   `linear-gradient(to right, ${STRIPES.map(
     (stripe, i) => `${stripe[side]} ${(((i + 0.5) / STRIPES.length) * 100).toFixed(2)}%`,
-  ).join(', ')})`
-const backdropVars = { '--hero-top': across(0), '--hero-bottom': across(1) } as CSSProperties
+  ).join(', ')})`;
+const backdropVars = { '--hero-top': across(0), '--hero-bottom': across(1) } as CSSProperties;
 
 interface HeroProps {
-  headline: string
-  subheadline: string
-  ctaPrimary: string
-  ctaPrimaryHref: string
-  ctaSecondary?: string
-  ctaSecondaryHref?: string
+  headline: string;
+  subheadline: string;
+  ctaPrimary: string;
+  ctaPrimaryHref: string;
+  ctaSecondary?: string;
+  ctaSecondaryHref?: string;
 }
 
 export function Hero({
@@ -90,5 +90,5 @@ export function Hero({
         </div>
       </Container>
     </section>
-  )
+  );
 }

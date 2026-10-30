@@ -1,40 +1,40 @@
-import { PLAN_NAMES, type BillingSummary } from '@narua/shared'
-import { useState } from 'react'
-import { useRenderLog } from '~/lib/useRenderLog'
-import { PlanDetails } from '~/components/billing/PlanCard'
-import { TrialBanner } from '~/components/billing/TrialBanner'
-import styles from './SubscriptionPanel.module.css'
+import { PLAN_NAMES, type BillingSummary } from '@narua/shared';
+import { useState } from 'react';
+import { useRenderLog } from '~/lib/useRenderLog';
+import { PlanDetails } from '~/components/billing/PlanCard';
+import { TrialBanner } from '~/components/billing/TrialBanner';
+import styles from './SubscriptionPanel.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
-})
+});
 
 function money(cents: number, currency: string | null) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: (currency ?? 'usd').toUpperCase(),
-  }).format(cents / 100)
+  }).format(cents / 100);
 }
 
 /** Everything about the subscription in one short line, for the collapsed panel. */
 export function subscriptionSummaryLine(summary: BillingSummary): string {
   if (summary.freeTrial) {
-    return `Free trial · Pro access · expires ${dateTimeFormat.format(new Date(summary.freeTrial.endsAt))}`
+    return `Free trial · Pro access · expires ${dateTimeFormat.format(new Date(summary.freeTrial.endsAt))}`;
   }
-  const parts: string[] = [PLAN_NAMES[summary.plan]]
-  if (summary.interval) parts.push(summary.interval === 'year' ? 'Yearly' : 'Monthly')
+  const parts: string[] = [PLAN_NAMES[summary.plan]];
+  if (summary.interval) parts.push(summary.interval === 'year' ? 'Yearly' : 'Monthly');
   if (summary.amountCents !== null) {
-    parts.push(`${money(summary.amountCents, summary.currency)}/${summary.interval ?? 'month'}`)
+    parts.push(`${money(summary.amountCents, summary.currency)}/${summary.interval ?? 'month'}`);
   }
   if (summary.currentPeriodEnd) {
     parts.push(
       `${summary.cancelAtPeriodEnd ? 'ends' : 'renews'} ${dateFormat.format(new Date(summary.currentPeriodEnd))}`,
-    )
+    );
   }
-  if (summary.paymentFailed) parts.push('payment failed')
-  return parts.join(' · ')
+  if (summary.paymentFailed) parts.push('payment failed');
+  return parts.join(' · ');
 }
 
 /**
@@ -46,11 +46,11 @@ export function SubscriptionPanel({
   summary,
   onChanged,
 }: {
-  summary: BillingSummary
-  onChanged: () => void
+  summary: BillingSummary;
+  onChanged: () => void;
 }) {
-  const [open, setOpen] = useState(Boolean(summary.freeTrial))
-  useRenderLog('SubscriptionPanel.tsx', { open, status: summary.status, plan: summary.plan })
+  const [open, setOpen] = useState(Boolean(summary.freeTrial));
+  useRenderLog('SubscriptionPanel.tsx', { open, status: summary.status, plan: summary.plan });
 
   return (
     <section className={styles.panel} aria-label="Subscription">
@@ -82,5 +82,5 @@ export function SubscriptionPanel({
         </div>
       )}
     </section>
-  )
+  );
 }

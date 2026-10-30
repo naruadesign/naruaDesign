@@ -1,16 +1,16 @@
-import { TASK_STATUSES, TASK_STATUS_LABELS, type TaskStatus } from '@narua/shared'
-import styles from './TaskStatusForm.module.css'
+import { TASK_STATUSES, TASK_STATUS_LABELS, type TaskStatus } from '@narua/shared';
+import styles from './TaskStatusForm.module.css';
 
 export interface TaskStatusValue {
-  status: TaskStatus
-  progress: number
-  dueDate: string
+  status: TaskStatus;
+  progress: number;
+  dueDate: string;
 }
 
 interface TaskStatusFieldsProps {
-  value: TaskStatusValue
-  onChange: (next: TaskStatusValue) => void
-  disabled?: boolean
+  value: TaskStatusValue;
+  onChange: (next: TaskStatusValue) => void;
+  disabled?: boolean;
 }
 
 /**
@@ -27,9 +27,9 @@ export function TaskStatusFields({ value, onChange, disabled }: TaskStatusFields
           value={value.status}
           disabled={disabled}
           onChange={(e) => {
-            const status = e.target.value as TaskStatus
+            const status = e.target.value as TaskStatus;
             // Finishing a task usually means it is complete; still adjustable afterwards.
-            onChange({ ...value, status, progress: status === 'done' ? 100 : value.progress })
+            onChange({ ...value, status, progress: status === 'done' ? 100 : value.progress });
           }}
         >
           {TASK_STATUSES.map((s) => (
@@ -65,5 +65,5 @@ export function TaskStatusFields({ value, onChange, disabled }: TaskStatusFields
         />
       </label>
     </div>
-  )
+  );
 }

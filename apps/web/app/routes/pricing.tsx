@@ -1,9 +1,10 @@
-import { PricingTable } from '~/components/sections/PricingTable/PricingTable'
-import { Container } from '~/components/ui/Container/Container'
-import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading'
-import { pageMeta } from '~/content/site'
+import { PricingTable } from '~/components/sections/PricingTable/PricingTable';
+import { Container } from '~/components/ui/Container/Container';
+import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading';
+import { pageMeta } from '~/content/site';
 
-export const meta = () => pageMeta('Pricing', 'Simple, transparent pricing for teams of all sizes.')
+export const meta = () =>
+  pageMeta('Pricing', 'Simple, transparent pricing for teams of all sizes.');
 
 export default function Pricing() {
   return (
@@ -15,5 +16,5 @@ export default function Pricing() {
       </Container>
       <PricingTable showHeading={false} />
     </>
-  )
+  );
 }

@@ -1,19 +1,19 @@
-import { loginSchema, twoFactorCodeSchema, type PublicUser } from '@narua/shared'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { AuthCard } from '~/components/auth/AuthCard/AuthCard'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Checkbox } from '~/components/ui/Checkbox/Checkbox'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { PasswordField } from '~/components/ui/PasswordField/PasswordField'
-import { pageMeta } from '~/content/site'
-import { api } from '~/lib/api'
-import { useAuth } from '~/lib/auth'
-import { useApiForm } from '~/lib/useApiForm'
-import styles from './auth-pages.module.css'
+import { loginSchema, twoFactorCodeSchema, type PublicUser } from '@narua/shared';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { AuthCard } from '~/components/auth/AuthCard/AuthCard';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Checkbox } from '~/components/ui/Checkbox/Checkbox';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { PasswordField } from '~/components/ui/PasswordField/PasswordField';
+import { pageMeta } from '~/content/site';
+import { api } from '~/lib/api';
+import { useAuth } from '~/lib/auth';
+import { useApiForm } from '~/lib/useApiForm';
+import styles from './auth-pages.module.css';
 
-export const meta = () => pageMeta('Sign in')
+export const meta = () => pageMeta('Sign in');
 
 /** Messages shown after being redirected here from another flow, e.g. /login?notice=activated */
 const notices: Record<string, string> = {
@@ -21,42 +21,42 @@ const notices: Record<string, string> = {
   reset: 'Your password was changed. Sign in with your new password.',
   deleted: 'Your account has been deleted.',
   'email-changed': 'Your email address was updated. Sign in with your new email.',
-}
+};
 
 function readForm(form: HTMLFormElement) {
-  const data = new FormData(form)
+  const data = new FormData(form);
   return {
     email: String(data.get('email') ?? ''),
     password: String(data.get('password') ?? ''),
     remember: data.get('remember') === 'on',
-  }
+  };
 }
 
 export default function Login() {
-  const [params] = useSearchParams()
-  const { setUser, setTwoFactorPending, status, logout } = useAuth()
-  const [email, setEmail] = useState('')
-  const [resent, setResent] = useState(false)
-  const notice = notices[params.get('notice') ?? '']
+  const [params] = useSearchParams();
+  const { setUser, setTwoFactorPending, status, logout } = useAuth();
+  const [email, setEmail] = useState('');
+  const [resent, setResent] = useState(false);
+  const notice = notices[params.get('notice') ?? ''];
 
   const { handleSubmit, pending, errors, formError, errorCode } = useApiForm({
     schema: loginSchema,
     getValues: readForm,
     async onSubmit(values) {
-      setEmail(values.email)
-      setResent(false)
+      setEmail(values.email);
+      setResent(false);
       const res = await api.post<{ user: PublicUser | null; twoFactorRequired?: boolean }>(
         '/auth/login',
         values,
-      )
-      if (res.twoFactorRequired) return setTwoFactorPending()
+      );
+      if (res.twoFactorRequired) return setTwoFactorPending();
       // GuestOnly (the layout around this page) then redirects to ?next= or the dashboard.
-      setUser(res.user)
+      setUser(res.user);
     },
-  })
+  });
 
   if (status === 'twoFactor') {
-    return <TwoFactorStep onDone={setUser} onCancel={() => void logout('/login')} />
+    return <TwoFactorStep onDone={setUser} onCancel={() => void logout('/login')} />;
   }
 
   return (
@@ -121,7 +121,7 @@ export default function Login() {
         </Button>
       </form>
     </AuthCard>
-  )
+  );
 }
 
 /** Second sign-in step for accounts with an authenticator app (admins). */
@@ -129,16 +129,16 @@ function TwoFactorStep({
   onDone,
   onCancel,
 }: {
-  onDone: (user: PublicUser) => void
-  onCancel: () => void
+  onDone: (user: PublicUser) => void;
+  onCancel: () => void;
 }) {
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: twoFactorCodeSchema,
     async onSubmit(values) {
-      const { user } = await api.post<{ user: PublicUser }>('/auth/2fa/verify', values)
-      onDone(user)
+      const { user } = await api.post<{ user: PublicUser }>('/auth/2fa/verify', values);
+      onDone(user);
     },
-  })
+  });
 
   return (
     <AuthCard
@@ -166,5 +166,5 @@ function TwoFactorStep({
         </Button>
       </form>
     </AuthCard>
-  )
+  );
 }

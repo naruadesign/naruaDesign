@@ -1,43 +1,43 @@
-import { registerSchema } from '@narua/shared'
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { AuthCard } from '~/components/auth/AuthCard/AuthCard'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Checkbox } from '~/components/ui/Checkbox/Checkbox'
-import { FormField } from '~/components/ui/FormField/FormField'
-import { PasswordField } from '~/components/ui/PasswordField/PasswordField'
-import { PhoneField } from '~/components/ui/PhoneField/PhoneField'
-import { pageMeta } from '~/content/site'
-import styles from './auth-pages.module.css'
-import { api } from '~/lib/api'
-import { useApiForm } from '~/lib/useApiForm'
+import { registerSchema } from '@narua/shared';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { AuthCard } from '~/components/auth/AuthCard/AuthCard';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Checkbox } from '~/components/ui/Checkbox/Checkbox';
+import { FormField } from '~/components/ui/FormField/FormField';
+import { PasswordField } from '~/components/ui/PasswordField/PasswordField';
+import { PhoneField } from '~/components/ui/PhoneField/PhoneField';
+import { pageMeta } from '~/content/site';
+import styles from './auth-pages.module.css';
+import { api } from '~/lib/api';
+import { useApiForm } from '~/lib/useApiForm';
 
-export const meta = () => pageMeta('Create account')
+export const meta = () => pageMeta('Create account');
 
 function readForm(form: HTMLFormElement) {
-  const data = new FormData(form)
+  const data = new FormData(form);
   return {
     email: String(data.get('email') ?? ''),
     phoneCountry: String(data.get('phoneCountry') ?? ''),
     phone: String(data.get('phone') ?? ''),
     password: String(data.get('password') ?? ''),
     acceptTerms: data.get('acceptTerms') === 'on',
-  }
+  };
 }
 
 export default function Register() {
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: registerSchema,
     getValues: readForm,
     async onSubmit(values) {
-      await api.post('/auth/register', values)
-      setSentTo(values.email.trim())
+      await api.post('/auth/register', values);
+      setSentTo(values.email.trim());
     },
-  })
+  });
 
-  if (sentTo) return <CheckYourEmail email={sentTo} />
+  if (sentTo) return <CheckYourEmail email={sentTo} />;
 
   return (
     <AuthCard
@@ -84,11 +84,11 @@ export default function Register() {
         </Button>
       </form>
     </AuthCard>
-  )
+  );
 }
 
 function CheckYourEmail({ email }: { email: string }) {
-  const [resent, setResent] = useState(false)
+  const [resent, setResent] = useState(false);
   return (
     <AuthCard
       title="Check your email"
@@ -118,5 +118,5 @@ function CheckYourEmail({ email }: { email: string }) {
         </Button>
       )}
     </AuthCard>
-  )
+  );
 }

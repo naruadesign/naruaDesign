@@ -1,17 +1,17 @@
-import type { PublicSession } from '@narua/shared'
-import { useCallback, useEffect, useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { api, ApiError } from '~/lib/api'
-import { describeUserAgent } from '~/lib/userAgent'
-import styles from './account.module.css'
+import type { PublicSession } from '@narua/shared';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { api, ApiError } from '~/lib/api';
+import { describeUserAgent } from '~/lib/userAgent';
+import styles from './account.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export function SessionsList() {
-  const [sessions, setSessions] = useState<PublicSession[] | null>(null)
-  const [error, setError] = useState('')
+  const [sessions, setSessions] = useState<PublicSession[] | null>(null);
+  const [error, setError] = useState('');
 
   const load = useCallback(
     () =>
@@ -22,23 +22,23 @@ export function SessionsList() {
           setError(e instanceof ApiError ? e.message : 'Could not load your devices.'),
         ),
     [],
-  )
+  );
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void load();
+  }, [load]);
 
   async function run(action: () => Promise<unknown>) {
-    setError('')
+    setError('');
     try {
-      await action()
-      await load()
+      await action();
+      await load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.')
+      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
     }
   }
 
-  const others = sessions?.filter((s) => !s.current) ?? []
+  const others = sessions?.filter((s) => !s.current) ?? [];
 
   return (
     <Card title="Signed-in devices" description="Sign out of any device you don't recognise.">
@@ -77,5 +77,5 @@ export function SessionsList() {
         </Button>
       )}
     </Card>
-  )
+  );
 }

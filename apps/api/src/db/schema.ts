@@ -11,7 +11,7 @@ import {
   timestamp,
   uuid,
   varchar,
-} from 'drizzle-orm/pg-core'
+} from 'drizzle-orm/pg-core';
 
 /**
  * Database tables. After changing this file run `npm run db:generate -w @narua/api`
@@ -42,10 +42,10 @@ export const contactMessages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('contact_messages_created_at_idx').on(table.createdAt)],
-)
+);
 
 /** owner: the business owner (manages admins). admin: staff. client: customers. */
-export const userRole = pgEnum('user_role', ['client', 'admin', 'owner'])
+export const userRole = pgEnum('user_role', ['client', 'admin', 'owner']);
 
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -77,7 +77,7 @@ export const users = pgTable('users', {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
-})
+});
 
 export const sessions = pgTable(
   'sessions',
@@ -98,13 +98,13 @@ export const sessions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('sessions_user_id_idx').on(table.userId)],
-)
+);
 
 export const emailTokenPurpose = pgEnum('email_token_purpose', [
   'verify_email',
   'reset_password',
   'change_email',
-])
+]);
 
 /** Single-use links sent by email (activation, password reset, email change). */
 export const emailTokens = pgTable(
@@ -124,10 +124,10 @@ export const emailTokens = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('email_tokens_user_id_idx').on(table.userId)],
-)
+);
 
-export const paidPlan = pgEnum('paid_plan', ['pro', 'enterprise'])
-export const billingInterval = pgEnum('billing_interval', ['month', 'year'])
+export const paidPlan = pgEnum('paid_plan', ['pro', 'enterprise']);
+export const billingInterval = pgEnum('billing_interval', ['month', 'year']);
 
 /**
  * Local copy of each Stripe subscription, kept in sync by webhooks.
@@ -167,7 +167,7 @@ export const subscriptions = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [index('subscriptions_user_id_idx').on(table.userId)],
-)
+);
 
 /**
  * The in-app 7-day free trial (no card, no Stripe). One row per account: a user gets one trial.
@@ -187,14 +187,14 @@ export const freeTrials = pgTable('free_trials', {
   endNotifiedAt: timestamp('end_notified_at', { withTimezone: true }),
   /** "Your account will be deactivated soon" email sent. */
   warnedAt: timestamp('warned_at', { withTimezone: true }),
-})
+});
 
 /** Stripe event IDs already handled. Stripe can deliver an event more than once. */
 export const stripeEvents = pgTable('stripe_events', {
   id: varchar('id', { length: 255 }).primaryKey(),
   type: varchar('type', { length: 100 }).notNull(),
   processedAt: timestamp('processed_at', { withTimezone: true }).notNull().defaultNow(),
-})
+});
 
 /** Every text message we send or skip, so the monthly SMS budget can be enforced. */
 export const smsMessages = pgTable(
@@ -209,7 +209,7 @@ export const smsMessages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('sms_messages_created_at_idx').on(table.createdAt)],
-)
+);
 
 /** One-time backup codes for when the authenticator app is unavailable. Stored hashed. */
 export const recoveryCodes = pgTable(
@@ -224,7 +224,7 @@ export const recoveryCodes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('recovery_codes_user_id_idx').on(table.userId)],
-)
+);
 
 export const taskStatus = pgEnum('task_status', [
   'requested',
@@ -232,7 +232,7 @@ export const taskStatus = pgEnum('task_status', [
   'in_review',
   'on_hold',
   'done',
-])
+]);
 
 /** A piece of work for a client, entered and updated by an admin. */
 export const taskType = pgEnum('task_type', [
@@ -241,14 +241,14 @@ export const taskType = pgEnum('task_type', [
   'component_development',
   'web_development',
   'others',
-])
+]);
 export const taskPriority = pgEnum('task_priority', [
   'blocker',
   'critical',
   'high',
   'medium',
   'low',
-])
+]);
 
 export const tasks = pgTable(
   'tasks',
@@ -286,7 +286,7 @@ export const tasks = pgTable(
     index('tasks_user_id_idx').on(table.userId),
     index('tasks_status_idx').on(table.status),
   ],
-)
+);
 
 /** Images attached to a task. Files live on disk (UPLOAD_DIR); this is the index. */
 export const taskImages = pgTable(
@@ -307,7 +307,7 @@ export const taskImages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('task_images_task_id_idx').on(table.taskId)],
-)
+);
 
 /** The chat on a task between the client and the Narua team. Plain text only. */
 export const taskMessages = pgTable(
@@ -322,7 +322,7 @@ export const taskMessages = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('task_messages_task_id_created_at_idx').on(table.taskId, table.createdAt)],
-)
+);
 
 /**
  * Non-image attachments (PDF, Office, text, ZIP). The file lives on disk at
@@ -346,11 +346,11 @@ export const taskFiles = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('task_files_task_id_idx').on(table.taskId)],
-)
+);
 
 export interface TaskLink {
-  label: string
-  url: string
+  label: string;
+  url: string;
 }
 
 /** Timeline entries on a task. Internal ones are visible to admins only. */
@@ -368,7 +368,7 @@ export const taskUpdates = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('task_updates_task_id_idx').on(table.taskId)],
-)
+);
 
 /** Who did what in the admin panel. Kept even if the admin account is removed. */
 export const auditLog = pgTable(
@@ -384,7 +384,7 @@ export const auditLog = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('audit_log_created_at_idx').on(table.createdAt)],
-)
+);
 
 /**
  * Site analytics: one row per view of a public page. No cookie and no IP address are stored. The
@@ -434,7 +434,7 @@ export const pageViews = pgTable(
     index('page_views_visitor_idx').on(table.visitorHash, table.createdAt),
     index('page_views_session_idx').on(table.sessionId),
   ],
-)
+);
 
 /** Marketing actions: button clicks (from the browser) and sign-ups, contact form, trials (server). */
 export const analyticsEvents = pgTable(
@@ -455,7 +455,7 @@ export const analyticsEvents = pgTable(
     region: varchar('region', { length: 100 }),
   },
   (table) => [index('analytics_events_created_at_idx').on(table.createdAt)],
-)
+);
 
 /**
  * What is left of old page views after the raw rows are deleted: one row per day, kind of
@@ -471,20 +471,20 @@ export const analyticsDaily = pgTable(
     visitors: integer('visitors').notNull(),
   },
   (table) => [primaryKey({ columns: [table.day, table.dimension, table.value] })],
-)
+);
 
-export type UserRow = typeof users.$inferSelect
-export type SessionRow = typeof sessions.$inferSelect
-export type EmailTokenRow = typeof emailTokens.$inferSelect
-export type EmailTokenPurpose = EmailTokenRow['purpose']
-export type SubscriptionRow = typeof subscriptions.$inferSelect
-export type FreeTrialRow = typeof freeTrials.$inferSelect
-export type TaskRow = typeof tasks.$inferSelect
-export type TaskImageRow = typeof taskImages.$inferSelect
-export type TaskFileRow = typeof taskFiles.$inferSelect
-export type TaskMessageRow = typeof taskMessages.$inferSelect
-export type TaskUpdateRow = typeof taskUpdates.$inferSelect
-export type AuditLogRow = typeof auditLog.$inferSelect
-export type ContactMessageRow = typeof contactMessages.$inferSelect
-export type PageViewRow = typeof pageViews.$inferSelect
-export type AnalyticsEventRow = typeof analyticsEvents.$inferSelect
+export type UserRow = typeof users.$inferSelect;
+export type SessionRow = typeof sessions.$inferSelect;
+export type EmailTokenRow = typeof emailTokens.$inferSelect;
+export type EmailTokenPurpose = EmailTokenRow['purpose'];
+export type SubscriptionRow = typeof subscriptions.$inferSelect;
+export type FreeTrialRow = typeof freeTrials.$inferSelect;
+export type TaskRow = typeof tasks.$inferSelect;
+export type TaskImageRow = typeof taskImages.$inferSelect;
+export type TaskFileRow = typeof taskFiles.$inferSelect;
+export type TaskMessageRow = typeof taskMessages.$inferSelect;
+export type TaskUpdateRow = typeof taskUpdates.$inferSelect;
+export type AuditLogRow = typeof auditLog.$inferSelect;
+export type ContactMessageRow = typeof contactMessages.$inferSelect;
+export type PageViewRow = typeof pageViews.$inferSelect;
+export type AnalyticsEventRow = typeof analyticsEvents.$inferSelect;

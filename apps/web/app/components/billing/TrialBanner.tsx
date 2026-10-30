@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import type { BillingSummary } from '@narua/shared'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { api, ApiError } from '~/lib/api'
-import styles from './TrialBanner.module.css'
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { BillingSummary } from '@narua/shared';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { api, ApiError } from '~/lib/api';
+import styles from './TrialBanner.module.css';
 
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' })
+const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' });
 
 /**
  * Inside the dashboard's subscription panel: which plan the user has, when the free trial expires, and
@@ -16,25 +16,25 @@ export function TrialBanner({
   summary,
   onChanged,
 }: {
-  summary: BillingSummary
-  onChanged: () => void
+  summary: BillingSummary;
+  onChanged: () => void;
 }) {
-  const navigate = useNavigate()
-  const [confirming, setConfirming] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-  if (!summary.freeTrial) return null
-  const ends = dateTime.format(new Date(summary.freeTrial.endsAt))
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  if (!summary.freeTrial) return null;
+  const ends = dateTime.format(new Date(summary.freeTrial.endsAt));
 
   async function endTrial() {
-    setPending(true)
-    setError('')
+    setPending(true);
+    setError('');
     try {
-      await api.post('/trial/cancel')
-      onChanged()
+      await api.post('/trial/cancel');
+      onChanged();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not end the free trial.')
-      setPending(false)
+      setError(e instanceof ApiError ? e.message : 'Could not end the free trial.');
+      setPending(false);
     }
   }
 
@@ -75,5 +75,5 @@ export function TrialBanner({
         </div>
       )}
     </div>
-  )
+  );
 }

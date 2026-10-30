@@ -1,20 +1,20 @@
-import type { TaskDetail } from '@narua/shared'
-import { useState } from 'react'
-import { TaskChat } from '~/components/projects/TaskChat'
-import { TaskRequirement } from '~/components/projects/TaskRequirement'
-import { Timeline } from '~/components/projects/Timeline'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { ProgressBar } from '~/components/ui/ProgressBar/ProgressBar'
-import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge'
-import { Tabs } from '~/components/ui/Tabs/Tabs'
-import { api, ApiError } from '~/lib/api'
-import { useRenderLog } from '~/lib/useRenderLog'
-import { useApiData } from '~/lib/useApiData'
-import styles from './TaskPanel.module.css'
+import type { TaskDetail } from '@narua/shared';
+import { useState } from 'react';
+import { TaskChat } from '~/components/projects/TaskChat';
+import { TaskRequirement } from '~/components/projects/TaskRequirement';
+import { Timeline } from '~/components/projects/Timeline';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { ProgressBar } from '~/components/ui/ProgressBar/ProgressBar';
+import { StatusBadge } from '~/components/ui/StatusBadge/StatusBadge';
+import { Tabs } from '~/components/ui/Tabs/Tabs';
+import { api, ApiError } from '~/lib/api';
+import { useRenderLog } from '~/lib/useRenderLog';
+import { useApiData } from '~/lib/useApiData';
+import styles from './TaskPanel.module.css';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 
 /** What the Narua team has done and said about the task. Read-only. */
 function ResponseTab({ task }: { task: TaskDetail }) {
@@ -47,37 +47,37 @@ function ResponseTab({ task }: { task: TaskDetail }) {
         <Timeline updates={task.updates} />
       </div>
     </div>
-  )
+  );
 }
 
 /** The right-hand side of the dashboard: one task in three tabs (opens on Narua Response). */
 export function TaskPanel({ taskId, onChanged }: { taskId: string; onChanged: () => void }) {
-  const { data, error, reload } = useApiData<{ project: TaskDetail }>(`/projects/${taskId}`)
-  const [tab, setTab] = useState('response')
-  const [confirming, setConfirming] = useState(false)
-  const [closing, setClosing] = useState(false)
-  const [closeError, setCloseError] = useState('')
-  useRenderLog('TaskPanel.tsx', { taskId, tab, confirming, loaded: Boolean(data) })
+  const { data, error, reload } = useApiData<{ project: TaskDetail }>(`/projects/${taskId}`);
+  const [tab, setTab] = useState('response');
+  const [confirming, setConfirming] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState('');
+  useRenderLog('TaskPanel.tsx', { taskId, tab, confirming, loaded: Boolean(data) });
 
   /** The client finishes (or cancels) their task: it becomes Done and they may add a new one. */
   async function closeTask() {
-    setClosing(true)
-    setCloseError('')
+    setClosing(true);
+    setCloseError('');
     try {
-      await api.post(`/projects/${taskId}/close`)
-      setConfirming(false)
-      await reload()
-      onChanged() // refresh the list: its status and the Add Task button change
+      await api.post(`/projects/${taskId}/close`);
+      setConfirming(false);
+      await reload();
+      onChanged(); // refresh the list: its status and the Add Task button change
     } catch (e) {
-      setCloseError(e instanceof ApiError ? e.message : 'Could not close the task.')
+      setCloseError(e instanceof ApiError ? e.message : 'Could not close the task.');
     } finally {
-      setClosing(false)
+      setClosing(false);
     }
   }
 
-  if (error) return <Alert variant="error">{error}</Alert>
-  if (!data) return <Loading />
-  const task = data.project
+  if (error) return <Alert variant="error">{error}</Alert>;
+  if (!data) return <Loading />;
+  const task = data.project;
 
   return (
     <div>
@@ -124,6 +124,7 @@ export function TaskPanel({ taskId, onChanged }: { taskId: string; onChanged: ()
             content: (
               <TaskChat
                 key={task.id}
+                taskId={task.id}
                 path={`/projects/${task.id}/messages`}
                 self="client"
                 closed={task.status === 'done'}
@@ -133,5 +134,5 @@ export function TaskPanel({ taskId, onChanged }: { taskId: string; onChanged: ()
         ]}
       />
     </div>
-  )
+  );
 }

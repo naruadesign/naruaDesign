@@ -1,6 +1,6 @@
 /** "Mozilla/5.0 (Macintosh; …) Chrome/…" -> "Chrome on macOS". Good enough for a sessions list. */
 export function describeUserAgent(ua: string | null): string {
-  if (!ua) return 'Unknown device'
+  if (!ua) return 'Unknown device';
   const browser = /Edg\//.test(ua)
     ? 'Edge'
     : /OPR\/|Opera/.test(ua)
@@ -11,7 +11,7 @@ export function describeUserAgent(ua: string | null): string {
           ? 'Chrome'
           : /Safari\//.test(ua)
             ? 'Safari'
-            : 'Browser'
+            : 'Browser';
   const os = /iPhone|iPad/.test(ua)
     ? 'iOS'
     : /Android/.test(ua)
@@ -22,6 +22,6 @@ export function describeUserAgent(ua: string | null): string {
           ? 'Windows'
           : /Linux/.test(ua)
             ? 'Linux'
-            : 'unknown OS'
-  return `${browser} on ${os}`
+            : 'unknown OS';
+  return `${browser} on ${os}`;
 }

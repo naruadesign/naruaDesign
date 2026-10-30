@@ -1,35 +1,37 @@
-import type { TaskDetail } from '@narua/shared'
-import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import styles from '~/components/admin/admin.module.css'
-import { UpdatesPanel } from '~/components/admin/UpdatesPanel'
-import { TaskChat } from '~/components/projects/TaskChat'
-import { TaskRequirement } from '~/components/projects/TaskRequirement'
-import { Timeline } from '~/components/projects/Timeline'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button, ButtonLink } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { Loading } from '~/components/ui/Loading/Loading'
-import { Tabs } from '~/components/ui/Tabs/Tabs'
-import { PriorityBadge, TaskTypeBadge } from '~/components/ui/TaskMeta/TaskMeta'
-import { pageMeta } from '~/content/site'
-import { api } from '~/lib/api'
-import { useApiData } from '~/lib/useApiData'
-import { useRenderLog } from '~/lib/useRenderLog'
+import type { TaskDetail } from '@narua/shared';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import styles from '~/components/admin/admin.module.css';
+import { UpdatesPanel } from '~/components/admin/UpdatesPanel';
+import { TaskChat } from '~/components/projects/TaskChat';
+import { TaskRequirement } from '~/components/projects/TaskRequirement';
+import { Timeline } from '~/components/projects/Timeline';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button, ButtonLink } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { Loading } from '~/components/ui/Loading/Loading';
+import { Tabs } from '~/components/ui/Tabs/Tabs';
+import { PriorityBadge, TaskTypeBadge } from '~/components/ui/TaskMeta/TaskMeta';
+import { pageMeta } from '~/content/site';
+import { api } from '~/lib/api';
+import { useApiData } from '~/lib/useApiData';
+import { useRealtimeConnected, watchTask } from '~/lib/realtime';
+import { useRenderLog } from '~/lib/useRenderLog';
 
-export const meta = () => pageMeta('Task · Admin')
+export const meta = () => pageMeta('Task · Admin');
 
-type AdminTask = TaskDetail & { clientEmail: string; chatUnread: number }
+type AdminTask = TaskDetail & { clientEmail: string; chatUnread: number };
 
-const UNREAD_POLL_MS = 5000
+const UNREAD_POLL_MS = 5000;
+const UNREAD_POLL_LIVE_MS = 60_000;
 
 export default function AdminTask() {
-  const { id = '' } = useParams()
-  const { data, error, reload } = useApiData<{ task: AdminTask }>(`/admin/tasks/${id}`)
+  const { id = '' } = useParams();
+  const { data, error, reload } = useApiData<{ task: AdminTask }>(`/admin/tasks/${id}`);
 
-  if (error) return <Alert variant="error">{error}</Alert>
-  if (!data) return <Loading />
-  return <AdminTaskView key={data.task.id} task={data.task} reload={reload} />
+  if (error) return <Alert variant="error">{error}</Alert>;
+  if (!data) return <Loading />;
+  return <AdminTaskView key={data.task.id} task={data.task} reload={reload} />;
 }
 
 /**
@@ -37,29 +39,37 @@ export default function AdminTask() {
  * team provides updates (and the status), and the chat. New client messages show on the chat tab.
  */
 function AdminTaskView({ task, reload }: { task: AdminTask; reload: () => Promise<void> }) {
-  const navigate = useNavigate()
-  const [tab, setTab] = useState('task')
-  const [unread, setUnread] = useState(task.chatUnread)
-  useRenderLog('admin/task.tsx', { taskId: task.id, tab, unread })
+  const navigate = useNavigate();
+  const [tab, setTab] = useState('task');
+  const [unread, setUnread] = useState(task.chatUnread);
+  useRenderLog('admin/task.tsx', { taskId: task.id, tab, unread });
 
   const markSeen = useCallback(() => {
-    setUnread(0)
-    void api.post(`/admin/tasks/${task.id}/messages/seen`).catch(() => undefined)
-  }, [task.id])
+    setUnread(0);
+    void api.post(`/admin/tasks/${task.id}/messages/seen`).catch(() => undefined);
+  }, [task.id]);
 
-  // While another tab is open, keep checking for new client messages (every few seconds).
+  // While another tab is open, keep the unread count current: pushed live when the connection is up
+  // (checked once a minute as a safety net), otherwise checked every few seconds.
+  const live = useRealtimeConnected();
   useEffect(() => {
-    if (tab === 'chat') return
+    if (tab === 'chat') return;
     const check = () => {
-      if (document.visibilityState === 'hidden') return
+      if (document.visibilityState === 'hidden') return;
       api
         .get<{ count: number }>(`/admin/tasks/${task.id}/messages/unread`)
         .then((r) => setUnread(r.count))
-        .catch(() => undefined)
-    }
-    const timer = setInterval(check, UNREAD_POLL_MS)
-    return () => clearInterval(timer)
-  }, [tab, task.id])
+        .catch(() => undefined);
+    };
+    const stop = watchTask(task.id, (event) => {
+      if (event.type !== 'typing') check();
+    });
+    const timer = setInterval(check, live ? UNREAD_POLL_LIVE_MS : UNREAD_POLL_MS);
+    return () => {
+      stop();
+      clearInterval(timer);
+    };
+  }, [tab, task.id, live]);
 
   async function deleteTask() {
     if (
@@ -67,9 +77,9 @@ function AdminTaskView({ task, reload }: { task: AdminTask; reload: () => Promis
         `Delete "${task.title}" with all its attachments, updates and messages? This cannot be undone.`,
       )
     )
-      return
-    await api.delete(`/admin/tasks/${task.id}`)
-    navigate(`/admin/users/${task.userId}`, { replace: true })
+      return;
+    await api.delete(`/admin/tasks/${task.id}`);
+    navigate(`/admin/users/${task.userId}`, { replace: true });
   }
 
   return (
@@ -97,8 +107,8 @@ function AdminTaskView({ task, reload }: { task: AdminTask; reload: () => Promis
           label="Task"
           active={tab}
           onChange={(next) => {
-            setTab(next)
-            if (next === 'chat') markSeen() // opening the chat marks the client's messages as seen
+            setTab(next);
+            if (next === 'chat') markSeen(); // opening the chat marks the client's messages as seen
           }}
           tabs={[
             {
@@ -162,6 +172,7 @@ function AdminTaskView({ task, reload }: { task: AdminTask; reload: () => Promis
                   </p>
                   <TaskChat
                     key={task.id}
+                    taskId={task.id}
                     path={`/admin/tasks/${task.id}/messages`}
                     self="team"
                     closed={task.status === 'done'}
@@ -174,5 +185,5 @@ function AdminTaskView({ task, reload }: { task: AdminTask; reload: () => Promis
         />
       </Card>
     </div>
-  )
+  );
 }

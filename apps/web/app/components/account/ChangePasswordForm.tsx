@@ -1,24 +1,24 @@
-import { changePasswordSchema } from '@narua/shared'
-import { useState } from 'react'
-import { Alert } from '~/components/ui/Alert/Alert'
-import { Button } from '~/components/ui/Button/Button'
-import { Card } from '~/components/ui/Card/Card'
-import { PasswordField } from '~/components/ui/PasswordField/PasswordField'
-import { api } from '~/lib/api'
-import { useApiForm } from '~/lib/useApiForm'
-import styles from './account.module.css'
+import { changePasswordSchema } from '@narua/shared';
+import { useState } from 'react';
+import { Alert } from '~/components/ui/Alert/Alert';
+import { Button } from '~/components/ui/Button/Button';
+import { Card } from '~/components/ui/Card/Card';
+import { PasswordField } from '~/components/ui/PasswordField/PasswordField';
+import { api } from '~/lib/api';
+import { useApiForm } from '~/lib/useApiForm';
+import styles from './account.module.css';
 
 export function ChangePasswordForm() {
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(false);
   const { handleSubmit, pending, errors, formError } = useApiForm({
     schema: changePasswordSchema,
     async onSubmit(values, form) {
-      setSaved(false)
-      await api.post('/account/change-password', values)
-      setSaved(true)
-      form.reset()
+      setSaved(false);
+      await api.post('/account/change-password', values);
+      setSaved(true);
+      form.reset();
     },
-  })
+  });
 
   return (
     <Card title="Change password" description="Other devices will be signed out.">
@@ -45,5 +45,5 @@ export function ChangePasswordForm() {
         </div>
       </form>
     </Card>
-  )
+  );
 }

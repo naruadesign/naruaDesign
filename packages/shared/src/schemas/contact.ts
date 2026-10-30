@@ -1,17 +1,17 @@
-import { z } from 'zod'
-import { isCountryCode, toE164 } from '../phone'
+import { z } from 'zod';
+import { isCountryCode, toE164 } from '../phone';
 
 /** True for a real IANA time zone name such as "Asia/Kolkata" or "America/New_York". */
 export function isTimeZone(value: string): boolean {
   try {
-    new Intl.DateTimeFormat('en-US', { timeZone: value })
-    return true
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
   } catch {
-    return false
+    return false;
   }
 }
 
-const DAY_MS = 86_400_000
+const DAY_MS = 86_400_000;
 
 /** Contact form payload. Validated in the browser for UX and again on the API for security. */
 export const contactSchema = z
@@ -43,20 +43,20 @@ export const contactSchema = z
       .max(5000, 'Please keep your message under 5000 characters'),
   })
   .transform((data, ctx) => {
-    const phoneE164 = toE164(data.phoneCountry, data.phone)
+    const phoneE164 = toE164(data.phoneCountry, data.phone);
     if (!phoneE164) {
       ctx.addIssue({
         code: 'custom',
         path: ['phone'],
         message: 'Please enter a valid phone number for the selected country',
-      })
-      return z.NEVER
+      });
+      return z.NEVER;
     }
-    return { ...data, phoneE164 }
-  })
+    return { ...data, phoneE164 };
+  });
 
-export type ContactInput = z.input<typeof contactSchema>
-export type ContactData = z.output<typeof contactSchema>
+export type ContactInput = z.input<typeof contactSchema>;
+export type ContactData = z.output<typeof contactSchema>;
 
 /** What the browser actually POSTs to /api/contact: the form fields plus anti-spam data. */
 export const contactRequestSchema = z.intersection(
@@ -67,6 +67,6 @@ export const contactRequestSchema = z.intersection(
     /** Cloudflare Turnstile token proving a human completed the check. */
     turnstileToken: z.string().min(1, 'Please complete the verification check').max(2048),
   }),
-)
+);
 
-export type ContactRequest = z.input<typeof contactRequestSchema>
+export type ContactRequest = z.input<typeof contactRequestSchema>;

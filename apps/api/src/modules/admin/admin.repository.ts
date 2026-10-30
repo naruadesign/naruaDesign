@@ -1,6 +1,6 @@
-import type { UserFilter, UserRole } from '@narua/shared'
-import { and, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
-import type { Db } from '../../db/client'
+import type { UserFilter, UserRole } from '@narua/shared';
+import { and, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
+import type { Db } from '../../db/client';
 import {
   auditLog,
   contactMessages,
@@ -9,80 +9,80 @@ import {
   users,
   type AuditLogRow,
   type ContactMessageRow,
-} from '../../db/schema'
+} from '../../db/schema';
 
-export const PAGE_SIZE = 25
+export const PAGE_SIZE = 25;
 
 /** A subscription that currently gives access (mirrors hasPaidAccess in @narua/shared). */
 /** For subqueries on `subscriptions s`: gives access now (mirrors hasPaidAccess in @narua/shared). */
 const ACCESS_SQL = sql.raw(
   `(s.current_period_end > now() and (s.status in ('active', 'trialing') or (s.status = 'past_due' and s.first_paid_at is not null)))`,
-)
+);
 
 /** Same rule on the `subscriptions` table directly. */
-const hasAccess = sql`(${subscriptions.currentPeriodEnd} > now() and (${subscriptions.status} in ('active', 'trialing') or (${subscriptions.status} = 'past_due' and ${subscriptions.firstPaidAt} is not null)))`
+const hasAccess = sql`(${subscriptions.currentPeriodEnd} > now() and (${subscriptions.status} in ('active', 'trialing') or (${subscriptions.status} = 'past_due' and ${subscriptions.firstPaidAt} is not null)))`;
 
 export interface UserListRow {
-  id: string
-  email: string
-  role: UserRole
-  phoneE164: string
-  emailVerified: boolean
-  disabled: boolean
+  id: string;
+  email: string;
+  role: UserRole;
+  phoneE164: string;
+  emailVerified: boolean;
+  disabled: boolean;
   /** Why it is disabled: 'trial_expired' (automatic) or null (an admin did it). */
-  disabledReason: string | null
-  plan: 'pro' | 'enterprise' | null
-  subscriptionStatus: string | null
-  openTasks: number
-  createdAt: Date
+  disabledReason: string | null;
+  plan: 'pro' | 'enterprise' | null;
+  subscriptionStatus: string | null;
+  openTasks: number;
+  createdAt: Date;
 }
 
 export interface AuditInput {
-  actorId: string
-  actorEmail: string
-  action: string
-  targetType?: string
-  targetId?: string
-  details?: Record<string, unknown>
+  actorId: string;
+  actorEmail: string;
+  action: string;
+  targetType?: string;
+  targetId?: string;
+  details?: Record<string, unknown>;
 }
 
 /** Read-heavy queries used only by the admin panel. */
 export function createAdminRepository(db: Db) {
   /** Escapes % and _ so a search for "a_b" matches literally. */
-  const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+  const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
   function userFilter(filter: UserFilter, q: string): SQL | undefined {
-    const parts: (SQL | undefined)[] = []
+    const parts: (SQL | undefined)[] = [];
     if (q) {
       parts.push(
         sql`(${users.email} ilike ${likePattern(q)} or ${users.phoneE164} like ${likePattern(q.replace(/\s/g, ''))})`,
-      )
+      );
     }
     switch (filter) {
       case 'clients':
-        parts.push(eq(users.role, 'client'))
-        break
+        parts.push(eq(users.role, 'client'));
+        break;
       case 'admins':
-        parts.push(inArray(users.role, ['admin', 'owner']))
-        break
+        parts.push(inArray(users.role, ['admin', 'owner']));
+        break;
       case 'unverified':
-        parts.push(isNull(users.emailVerifiedAt))
-        break
+        parts.push(isNull(users.emailVerifiedAt));
+        break;
       case 'disabled':
-        parts.push(isNotNull(users.disabledAt))
-        break
+        parts.push(isNotNull(users.disabledAt));
+        break;
       case 'subscribers':
         parts.push(
           sql`exists (select 1 from ${subscriptions} where ${subscriptions.userId} = ${users.id} and ${hasAccess})`,
-        )
-        break
+        );
+        break;
     }
-    return and(...parts)
+    return and(...parts);
   }
 
   return {
     async listUsers({ q, filter, page }: { q: string; filter: UserFilter; page: number }) {
-      const where = userFilter(filter, q)
+      const where = userFilter(filter, q);
       const rows = await db
         .select({
           id: users.id,
@@ -111,9 +111,9 @@ export function createAdminRepository(db: Db) {
         .where(where)
         .orderBy(desc(users.createdAt))
         .limit(PAGE_SIZE)
-        .offset((page - 1) * PAGE_SIZE)
+        .offset((page - 1) * PAGE_SIZE);
 
-      const [total] = await db.select({ value: count() }).from(users).where(where)
+      const [total] = await db.select({ value: count() }).from(users).where(where);
       const items: UserListRow[] = rows.map((r) => ({
         id: r.id,
         email: r.email,
@@ -126,12 +126,12 @@ export function createAdminRepository(db: Db) {
         subscriptionStatus: r.subscriptionStatus,
         openTasks: r.openTasks,
         createdAt: r.createdAt,
-      }))
-      return { items, total: total?.value ?? 0 }
+      }));
+      return { items, total: total?.value ?? 0 };
     },
 
     async stats() {
-      const one = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0
+      const one = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
       return {
         clients: await one(
           db.select({ value: count() }).from(users).where(eq(users.role, 'client')),
@@ -157,23 +157,23 @@ export function createAdminRepository(db: Db) {
             .from(contactMessages)
             .where(and(isNull(contactMessages.readAt), isNull(contactMessages.archivedAt))),
         ),
-      }
+      };
     },
 
     async setRole(userId: string, role: UserRole) {
-      await db.update(users).set({ role }).where(eq(users.id, userId))
+      await db.update(users).set({ role }).where(eq(users.id, userId));
     },
 
     async setDisabled(userId: string, disabled: boolean, reason: string | null = null) {
       await db
         .update(users)
         .set({ disabledAt: disabled ? new Date() : null, disabledReason: disabled ? reason : null })
-        .where(eq(users.id, userId))
+        .where(eq(users.id, userId));
     },
 
     async countAdmins() {
-      const [row] = await db.select({ value: count() }).from(users).where(eq(users.role, 'admin'))
-      return row?.value ?? 0
+      const [row] = await db.select({ value: count() }).from(users).where(eq(users.role, 'admin'));
+      return row?.value ?? 0;
     },
 
     listAdmins: () =>
@@ -193,33 +193,33 @@ export function createAdminRepository(db: Db) {
     async listMessages({ archived, page }: { archived: boolean; page: number }) {
       const where = archived
         ? isNotNull(contactMessages.archivedAt)
-        : isNull(contactMessages.archivedAt)
+        : isNull(contactMessages.archivedAt);
       const items: ContactMessageRow[] = await db
         .select()
         .from(contactMessages)
         .where(where)
         .orderBy(desc(contactMessages.createdAt))
         .limit(PAGE_SIZE)
-        .offset((page - 1) * PAGE_SIZE)
-      const [total] = await db.select({ value: count() }).from(contactMessages).where(where)
-      return { items, total: total?.value ?? 0 }
+        .offset((page - 1) * PAGE_SIZE);
+      const [total] = await db.select({ value: count() }).from(contactMessages).where(where);
+      return { items, total: total?.value ?? 0 };
     },
 
     async updateMessage(id: string, patch: { read?: boolean; archived?: boolean }) {
-      const set: Partial<ContactMessageRow> = {}
-      if (patch.read !== undefined) set.readAt = patch.read ? new Date() : null
-      if (patch.archived !== undefined) set.archivedAt = patch.archived ? new Date() : null
+      const set: Partial<ContactMessageRow> = {};
+      if (patch.read !== undefined) set.readAt = patch.read ? new Date() : null;
+      if (patch.archived !== undefined) set.archivedAt = patch.archived ? new Date() : null;
       const rows = await db
         .update(contactMessages)
         .set(set)
         .where(eq(contactMessages.id, id))
-        .returning({ id: contactMessages.id })
-      return rows.length > 0
+        .returning({ id: contactMessages.id });
+      return rows.length > 0;
     },
 
     // --- Audit log ---
     async audit(entry: AuditInput) {
-      await db.insert(auditLog).values({ ...entry, details: entry.details ?? {} })
+      await db.insert(auditLog).values({ ...entry, details: entry.details ?? {} });
     },
 
     async listAudit(page: number) {
@@ -228,11 +228,11 @@ export function createAdminRepository(db: Db) {
         .from(auditLog)
         .orderBy(desc(auditLog.createdAt))
         .limit(PAGE_SIZE)
-        .offset((page - 1) * PAGE_SIZE)
-      const [total] = await db.select({ value: count() }).from(auditLog)
-      return { items, total: total?.value ?? 0 }
+        .offset((page - 1) * PAGE_SIZE);
+      const [total] = await db.select({ value: count() }).from(auditLog);
+      return { items, total: total?.value ?? 0 };
     },
-  }
+  };
 }
 
-export type AdminRepository = ReturnType<typeof createAdminRepository>
+export type AdminRepository = ReturnType<typeof createAdminRepository>;

@@ -1,14 +1,14 @@
-import { ContactForm } from '~/components/sections/ContactForm/ContactForm'
-import { Features } from '~/components/sections/Features/Features'
-import { Hero } from '~/components/sections/Hero/Hero'
-import { HowItWorks } from '~/components/sections/HowItWorks/HowItWorks'
-import { PricingTable } from '~/components/sections/PricingTable/PricingTable'
-import { Container } from '~/components/ui/Container/Container'
-import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading'
-import { contactIntro, features, hero, howItWorks } from '~/content/home'
-import { pageMeta } from '~/content/site'
+import { ContactForm } from '~/components/sections/ContactForm/ContactForm';
+import { Features } from '~/components/sections/Features/Features';
+import { Hero } from '~/components/sections/Hero/Hero';
+import { HowItWorks } from '~/components/sections/HowItWorks/HowItWorks';
+import { PricingTable } from '~/components/sections/PricingTable/PricingTable';
+import { Container } from '~/components/ui/Container/Container';
+import { SectionHeading } from '~/components/ui/SectionHeading/SectionHeading';
+import { contactIntro, features, hero, howItWorks } from '~/content/home';
+import { pageMeta } from '~/content/site';
 
-export const meta = () => pageMeta('Home')
+export const meta = () => pageMeta('Home');
 
 export default function Home() {
   return (
@@ -28,5 +28,5 @@ export default function Home() {
       </Container>
       <ContactForm />
     </>
-  )
+  );
 }

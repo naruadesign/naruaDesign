@@ -1,4 +1,4 @@
-import { type RouteConfig, index, layout, route } from '@react-router/dev/routes'
+import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
 
 /**
  * Every URL in the app is listed here.
@@ -55,4 +55,4 @@ export default [
 
     route('*', 'routes/not-found.tsx'),
   ]),
-] satisfies RouteConfig
+] satisfies RouteConfig;

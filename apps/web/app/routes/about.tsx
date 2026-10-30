@@ -1,9 +1,9 @@
-import { PageShell } from '~/components/ui/PageShell/PageShell'
-import { about } from '~/content/about'
-import { pageMeta } from '~/content/site'
-import styles from './text-page.module.css'
+import { PageShell } from '~/components/ui/PageShell/PageShell';
+import { about } from '~/content/about';
+import { pageMeta } from '~/content/site';
+import styles from './text-page.module.css';
 
-export const meta = () => pageMeta(about.title, about.description)
+export const meta = () => pageMeta(about.title, about.description);
 
 export default function About() {
   return (
@@ -23,5 +23,5 @@ export default function About() {
         </section>
       ))}
     </PageShell>
-  )
+  );
 }

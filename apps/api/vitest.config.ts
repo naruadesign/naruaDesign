@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vitest/config';
 
 /**
  * Two kinds of tests:
@@ -24,4 +24,4 @@ export default defineConfig({
       },
     ],
   },
-})
+});

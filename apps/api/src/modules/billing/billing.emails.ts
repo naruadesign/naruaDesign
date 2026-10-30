@@ -1,16 +1,21 @@
-import { PLAN_NAMES, TRIAL_DAYS, type PaidPlan } from '@narua/shared'
-import { renderEmail } from '../../lib/emailTemplate'
+import { PLAN_NAMES, TRIAL_DAYS, type PaidPlan } from '@narua/shared';
+import { renderEmail } from '../../lib/emailTemplate';
 
 const date = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 const planLabel = (plan: PaidPlan, interval: 'month' | 'year') =>
-  `${PLAN_NAMES[plan]} (${interval === 'month' ? 'monthly' : 'yearly'})`
+  `${PLAN_NAMES[plan]} (${interval === 'month' ? 'monthly' : 'yearly'})`;
 
 interface Ctx {
-  plan: PaidPlan
-  interval: 'month' | 'year'
-  periodEnd: Date
-  dashboardUrl: string
+  plan: PaidPlan;
+  interval: 'month' | 'year';
+  periodEnd: Date;
+  dashboardUrl: string;
 }
 
 /** Every billing email and text in one place, so wording is easy to review and change. */
@@ -181,4 +186,4 @@ export const billingMessages = {
       }),
     }),
   },
-}
+};

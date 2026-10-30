@@ -1,14 +1,14 @@
 export interface PricingTier {
-  id: 'starter' | 'pro' | 'enterprise'
-  name: string
+  id: 'starter' | 'pro' | 'enterprise';
+  name: string;
   /** Monthly price in whole US dollars. The yearly price is calculated from this (10% off). */
-  monthlyPrice: number
-  description: string
-  features: string[]
-  cta: string
+  monthlyPrice: number;
+  description: string;
+  features: string[];
+  cta: string;
   /** Free plan only. Paid plans always go to Stripe checkout for the chosen billing period. */
-  href: string
-  highlighted: boolean
+  href: string;
+  highlighted: boolean;
 }
 
 export const pricingTiers: PricingTier[] = [
@@ -60,4 +60,4 @@ export const pricingTiers: PricingTier[] = [
     href: '/contact',
     highlighted: false,
   },
-]
+];

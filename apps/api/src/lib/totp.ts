@@ -1,8 +1,8 @@
-import { Secret, TOTP } from 'otpauth'
-import QRCode from 'qrcode'
+import { Secret, TOTP } from 'otpauth';
+import QRCode from 'qrcode';
 
-const ISSUER = 'Narua Design'
-const PERIOD = 30
+const ISSUER = 'Narua Design';
+const PERIOD = 30;
 
 function totpFor(secretBase32: string, label = '') {
   return new TOTP({
@@ -12,15 +12,15 @@ function totpFor(secretBase32: string, label = '') {
     digits: 6,
     period: PERIOD,
     secret: Secret.fromBase32(secretBase32),
-  })
+  });
 }
 
 /** A new random secret plus what the authenticator app needs to add it. */
 export async function createTotpSecret(email: string) {
-  const secret = new Secret({ size: 20 }).base32
-  const otpauthUrl = totpFor(secret, email).toString()
-  const qrDataUrl = await QRCode.toDataURL(otpauthUrl, { margin: 1, width: 220 })
-  return { secret, otpauthUrl, qrDataUrl }
+  const secret = new Secret({ size: 20 }).base32;
+  const otpauthUrl = totpFor(secret, email).toString();
+  const qrDataUrl = await QRCode.toDataURL(otpauthUrl, { margin: 1, width: 220 });
+  return { secret, otpauthUrl, qrDataUrl };
 }
 
 /**
@@ -33,14 +33,14 @@ export function verifyTotp(
   lastUsedStep: number | null,
   now = Date.now(),
 ) {
-  const delta = totpFor(secretBase32).validate({ token: code, window: 1, timestamp: now })
-  if (delta === null) return null
-  const step = Math.floor(now / 1000 / PERIOD) + delta
-  if (lastUsedStep !== null && step <= lastUsedStep) return null // replayed code
-  return step
+  const delta = totpFor(secretBase32).validate({ token: code, window: 1, timestamp: now });
+  if (delta === null) return null;
+  const step = Math.floor(now / 1000 / PERIOD) + delta;
+  if (lastUsedStep !== null && step <= lastUsedStep) return null; // replayed code
+  return step;
 }
 
 /** For tests: the current code for a secret. */
 export function currentTotp(secretBase32: string, now = Date.now()) {
-  return totpFor(secretBase32).generate({ timestamp: now })
+  return totpFor(secretBase32).generate({ timestamp: now });
 }

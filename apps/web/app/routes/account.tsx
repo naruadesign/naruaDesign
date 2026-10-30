@@ -1,20 +1,20 @@
-import { ChangeEmailForm } from '~/components/account/ChangeEmailForm'
-import { ChangePasswordForm } from '~/components/account/ChangePasswordForm'
-import { DangerZone } from '~/components/account/DangerZone'
-import { ProfileForm } from '~/components/account/ProfileForm'
-import { SessionsList } from '~/components/account/SessionsList'
-import { SubscriptionCard } from '~/components/account/SubscriptionCard'
-import { ButtonLink } from '~/components/ui/Button/Button'
-import { Container } from '~/components/ui/Container/Container'
-import { pageMeta } from '~/content/site'
-import { useAuth } from '~/lib/auth'
-import styles from './account-pages.module.css'
+import { ChangeEmailForm } from '~/components/account/ChangeEmailForm';
+import { ChangePasswordForm } from '~/components/account/ChangePasswordForm';
+import { DangerZone } from '~/components/account/DangerZone';
+import { ProfileForm } from '~/components/account/ProfileForm';
+import { SessionsList } from '~/components/account/SessionsList';
+import { SubscriptionCard } from '~/components/account/SubscriptionCard';
+import { ButtonLink } from '~/components/ui/Button/Button';
+import { Container } from '~/components/ui/Container/Container';
+import { pageMeta } from '~/content/site';
+import { useAuth } from '~/lib/auth';
+import styles from './account-pages.module.css';
 
-export const meta = () => pageMeta('Account settings')
+export const meta = () => pageMeta('Account settings');
 
 export default function Account() {
-  const { user } = useAuth()
-  if (!user) return null
+  const { user } = useAuth();
+  if (!user) return null;
 
   return (
     <Container size="md" className={styles.page}>
@@ -39,5 +39,5 @@ export default function Account() {
         <DangerZone />
       </div>
     </Container>
-  )
+  );
 }
