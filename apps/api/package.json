@@ -19,27 +19,27 @@
   },
   "dependencies": {
     "@narua/shared": "*",
-    "argon2": "^0.45.1",
-    "bowser": "^2.14.1",
+    "argon2": "^0.45.3",
+    "bowser": "^2.15.1",
     "cookie-parser": "^1.4.7",
-    "drizzle-orm": "^0.45.3",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.7.0",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.3.0",
-    "isbot": "^5.2.2",
-    "maxmind": "^5.0.7",
-    "multer": "^2.4.0",
+    "isbot": "^5.2.8",
+    "maxmind": "^5.1.1",
+    "multer": "^2.5.0",
     "nodemailer": "^10.0.14",
-    "otpauth": "^9.5.2",
+    "otpauth": "^9.6.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "qrcode": "^1.5.4",
-    "sanitize-html": "^2.18.0",
-    "sharp": "^0.35.5",
-    "stripe": "^23.0.0",
-    "ws": "^8.22.0",
-    "zod": "^4.6.5"
+    "sanitize-html": "^2.19.0",
+    "sharp": "^0.35.6",
+    "stripe": "^23.4.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
@@ -54,8 +54,8 @@
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
-    "supertest": "^7.3.1",
-    "tsx": "^4.23.15",
-    "vitest": "^5.0.3"
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
   }
 }
